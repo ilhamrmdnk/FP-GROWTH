@@ -1,0 +1,89 @@
+{
+  "suffix_item": "Croissant",
+  "suffix_frequency": 8,
+  "prefix_paths": [
+    {
+      "path": [
+        "Kopi Susu"
+      ],
+      "frequency": 7
+    }
+  ],
+  "raw_item_counts_in_cpb": {
+    "Kopi Susu": 7
+  },
+  "surviving_items_min_support": {
+    "Kopi Susu": 7
+  },
+  "eliminated_items_below_min_support": {},
+  "conditional_fp_tree": {
+    "total_nodes_including_root": 2,
+    "header_table": [
+      {
+        "item": "Kopi Susu",
+        "total_count": 7,
+        "node_chain": [
+          {
+            "node_id": "N1",
+            "count": 7
+          }
+        ]
+      }
+    ],
+    "tree": {
+      "node_id": "N0",
+      "item": "NULL",
+      "count": 0,
+      "parent_id": null,
+      "next_node_link_id": null,
+      "children": [
+        {
+          "node_id": "N1",
+          "item": "Kopi Susu",
+          "count": 7,
+          "parent_id": "N0",
+          "next_node_link_id": null,
+          "children": []
+        }
+      ]
+    },
+    "construction_steps": [
+      {
+        "step": 0,
+        "transaction_id": "INIT",
+        "inserted_items": [],
+        "actions": [
+          "Inisialisasi simpul akar Root (NULL) dengan counter = 0."
+        ],
+        "tree_ascii": "NULL (Root)"
+      },
+      {
+        "step": 1,
+        "transaction_id": "CPB_1",
+        "inserted_items": [
+          "Kopi Susu"
+        ],
+        "weight": 7,
+        "actions": [
+          "Buat node baru 'Kopi Susu' (N1) di bawah NULL dengan counter = 7 dan hubungkan ke Header Table."
+        ],
+        "tree_ascii": "NULL (Root)\n└── Kopi Susu : 7 [N1]"
+      }
+    ]
+  },
+  "generated_frequent_patterns": [
+    {
+      "itemset": [
+        "Croissant"
+      ],
+      "frequency": 8
+    },
+    {
+      "itemset": [
+        "Kopi Susu",
+        "Croissant"
+      ],
+      "frequency": 7
+    }
+  ]
+}

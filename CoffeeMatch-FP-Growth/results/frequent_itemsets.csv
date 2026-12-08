@@ -1,0 +1,13 @@
+Frequent Itemset,Frequency,Support,Kategori
+Kopi Susu,9,0.75,1-itemset
+Croissant,8,0.6667,1-itemset
+Donat,7,0.5833,1-itemset
+Americano,4,0.3333,1-itemset
+Teh,3,0.25,1-itemset
+"Kopi Susu, Croissant",7,0.5833,2-itemset
+"Kopi Susu, Donat",5,0.4167,2-itemset
+"Croissant, Donat",4,0.3333,2-itemset
+"Kopi Susu, Americano",3,0.25,2-itemset
+"Croissant, Americano",3,0.25,2-itemset
+"Donat, Teh",3,0.25,2-itemset
+"Kopi Susu, Croissant, Donat",4,0.3333,3-itemset

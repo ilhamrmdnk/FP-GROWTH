@@ -1,0 +1,13 @@
+Transaction_ID,Items
+T001,Kopi Susu; Croissant; Donat
+T002,Croissant; Kopi Susu; Americano
+T003,Donat; Kopi Susu; Croissant; Roti Cokelat
+T004,Americano; Croissant
+T005,Kopi Susu; Croissant
+T006,Teh; Donat
+T007,Croissant; Kopi Susu; Donat
+T008,Americano; Kopi Susu; Croissant
+T009,Teh; Donat; Roti Cokelat
+T010,Kopi Susu; Croissant; Donat; Teh
+T011,Americano; Kopi Susu
+T012,Donat; Kopi Susu

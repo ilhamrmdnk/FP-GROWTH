@@ -1,0 +1,10 @@
+Suffix Item,Prefix Path,Frequency
+Teh,Donat,2
+Teh,Kopi Susu -> Croissant -> Donat,1
+Americano,Kopi Susu -> Croissant,2
+Americano,Croissant,1
+Americano,Kopi Susu,1
+Donat,Kopi Susu -> Croissant,4
+Donat,Kopi Susu,1
+Croissant,Kopi Susu,7
+Kopi Susu,(Kosong / Langsung dari NULL),0

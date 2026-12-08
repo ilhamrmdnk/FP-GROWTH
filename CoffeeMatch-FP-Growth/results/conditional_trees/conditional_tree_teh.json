@@ -1,0 +1,114 @@
+{
+  "suffix_item": "Teh",
+  "suffix_frequency": 3,
+  "prefix_paths": [
+    {
+      "path": [
+        "Donat"
+      ],
+      "frequency": 2
+    },
+    {
+      "path": [
+        "Kopi Susu",
+        "Croissant",
+        "Donat"
+      ],
+      "frequency": 1
+    }
+  ],
+  "raw_item_counts_in_cpb": {
+    "Donat": 3,
+    "Kopi Susu": 1,
+    "Croissant": 1
+  },
+  "surviving_items_min_support": {
+    "Donat": 3
+  },
+  "eliminated_items_below_min_support": {
+    "Kopi Susu": 1,
+    "Croissant": 1
+  },
+  "conditional_fp_tree": {
+    "total_nodes_including_root": 2,
+    "header_table": [
+      {
+        "item": "Donat",
+        "total_count": 3,
+        "node_chain": [
+          {
+            "node_id": "N1",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "tree": {
+      "node_id": "N0",
+      "item": "NULL",
+      "count": 0,
+      "parent_id": null,
+      "next_node_link_id": null,
+      "children": [
+        {
+          "node_id": "N1",
+          "item": "Donat",
+          "count": 3,
+          "parent_id": "N0",
+          "next_node_link_id": null,
+          "children": []
+        }
+      ]
+    },
+    "construction_steps": [
+      {
+        "step": 0,
+        "transaction_id": "INIT",
+        "inserted_items": [],
+        "actions": [
+          "Inisialisasi simpul akar Root (NULL) dengan counter = 0."
+        ],
+        "tree_ascii": "NULL (Root)"
+      },
+      {
+        "step": 1,
+        "transaction_id": "CPB_1",
+        "inserted_items": [
+          "Donat"
+        ],
+        "weight": 2,
+        "actions": [
+          "Buat node baru 'Donat' (N1) di bawah NULL dengan counter = 2 dan hubungkan ke Header Table."
+        ],
+        "tree_ascii": "NULL (Root)\n└── Donat : 2 [N1]"
+      },
+      {
+        "step": 2,
+        "transaction_id": "CPB_2",
+        "inserted_items": [
+          "Donat"
+        ],
+        "weight": 1,
+        "actions": [
+          "Gabung prefix pada node 'Donat' (N1) di bawah NULL: counter naik 2 -> 3."
+        ],
+        "tree_ascii": "NULL (Root)\n└── Donat : 3 [N1]"
+      }
+    ]
+  },
+  "generated_frequent_patterns": [
+    {
+      "itemset": [
+        "Teh"
+      ],
+      "frequency": 3
+    },
+    {
+      "itemset": [
+        "Donat",
+        "Teh"
+      ],
+      "frequency": 3
+    }
+  ]
+}

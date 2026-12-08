@@ -1,0 +1,374 @@
+{
+  "total_nodes_including_root": 12,
+  "header_table": [
+    {
+      "item": "Kopi Susu",
+      "total_count": 9,
+      "node_chain": [
+        {
+          "node_id": "N1",
+          "count": 9
+        }
+      ]
+    },
+    {
+      "item": "Croissant",
+      "total_count": 8,
+      "node_chain": [
+        {
+          "node_id": "N2",
+          "count": 7
+        },
+        {
+          "node_id": "N5",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Donat",
+      "total_count": 7,
+      "node_chain": [
+        {
+          "node_id": "N3",
+          "count": 4
+        },
+        {
+          "node_id": "N7",
+          "count": 2
+        },
+        {
+          "node_id": "N11",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Americano",
+      "total_count": 4,
+      "node_chain": [
+        {
+          "node_id": "N4",
+          "count": 2
+        },
+        {
+          "node_id": "N6",
+          "count": 1
+        },
+        {
+          "node_id": "N10",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "item": "Teh",
+      "total_count": 3,
+      "node_chain": [
+        {
+          "node_id": "N8",
+          "count": 2
+        },
+        {
+          "node_id": "N9",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "tree": {
+    "node_id": "N0",
+    "item": "NULL",
+    "count": 0,
+    "parent_id": null,
+    "next_node_link_id": null,
+    "children": [
+      {
+        "node_id": "N1",
+        "item": "Kopi Susu",
+        "count": 9,
+        "parent_id": "N0",
+        "next_node_link_id": null,
+        "children": [
+          {
+            "node_id": "N2",
+            "item": "Croissant",
+            "count": 7,
+            "parent_id": "N1",
+            "next_node_link_id": "N5",
+            "children": [
+              {
+                "node_id": "N3",
+                "item": "Donat",
+                "count": 4,
+                "parent_id": "N2",
+                "next_node_link_id": "N7",
+                "children": [
+                  {
+                    "node_id": "N9",
+                    "item": "Teh",
+                    "count": 1,
+                    "parent_id": "N3",
+                    "next_node_link_id": null,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "node_id": "N4",
+                "item": "Americano",
+                "count": 2,
+                "parent_id": "N2",
+                "next_node_link_id": "N6",
+                "children": []
+              }
+            ]
+          },
+          {
+            "node_id": "N10",
+            "item": "Americano",
+            "count": 1,
+            "parent_id": "N1",
+            "next_node_link_id": null,
+            "children": []
+          },
+          {
+            "node_id": "N11",
+            "item": "Donat",
+            "count": 1,
+            "parent_id": "N1",
+            "next_node_link_id": null,
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "N5",
+        "item": "Croissant",
+        "count": 1,
+        "parent_id": "N0",
+        "next_node_link_id": null,
+        "children": [
+          {
+            "node_id": "N6",
+            "item": "Americano",
+            "count": 1,
+            "parent_id": "N5",
+            "next_node_link_id": "N10",
+            "children": []
+          }
+        ]
+      },
+      {
+        "node_id": "N7",
+        "item": "Donat",
+        "count": 2,
+        "parent_id": "N0",
+        "next_node_link_id": "N11",
+        "children": [
+          {
+            "node_id": "N8",
+            "item": "Teh",
+            "count": 2,
+            "parent_id": "N7",
+            "next_node_link_id": "N9",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "construction_steps": [
+    {
+      "step": 0,
+      "transaction_id": "INIT",
+      "inserted_items": [],
+      "actions": [
+        "Inisialisasi simpul akar Root (NULL) dengan counter = 0."
+      ],
+      "tree_ascii": "NULL (Root)"
+    },
+    {
+      "step": 1,
+      "transaction_id": "T001",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Donat"
+      ],
+      "weight": 1,
+      "actions": [
+        "Buat node baru 'Kopi Susu' (N1) di bawah NULL dengan counter = 1 dan hubungkan ke Header Table.",
+        "Buat node baru 'Croissant' (N2) di bawah Kopi Susu (N1) dengan counter = 1 dan hubungkan ke Header Table.",
+        "Buat node baru 'Donat' (N3) di bawah Croissant (N2) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n└── Kopi Susu : 1 [N1]\n    └── Croissant : 1 [N2]\n        └── Donat : 1 [N3]"
+    },
+    {
+      "step": 2,
+      "transaction_id": "T002",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Americano"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 1 -> 2.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 1 -> 2.",
+        "Buat node baru 'Americano' (N4) di bawah Croissant (N2) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n└── Kopi Susu : 2 [N1]\n    └── Croissant : 2 [N2]\n        ├── Donat : 1 [N3]\n        └── Americano : 1 [N4]"
+    },
+    {
+      "step": 3,
+      "transaction_id": "T003",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Donat"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 2 -> 3.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 2 -> 3.",
+        "Gabung prefix pada node 'Donat' (N3) di bawah Croissant (N2): counter naik 1 -> 2."
+      ],
+      "tree_ascii": "NULL (Root)\n└── Kopi Susu : 3 [N1]\n    └── Croissant : 3 [N2]\n        ├── Donat : 2 [N3]\n        └── Americano : 1 [N4]"
+    },
+    {
+      "step": 4,
+      "transaction_id": "T004",
+      "inserted_items": [
+        "Croissant",
+        "Americano"
+      ],
+      "weight": 1,
+      "actions": [
+        "Buat node baru 'Croissant' (N5) di bawah NULL dengan counter = 1 dan hubungkan ke Header Table.",
+        "Buat node baru 'Americano' (N6) di bawah Croissant (N5) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 3 [N1]\n│   └── Croissant : 3 [N2]\n│       ├── Donat : 2 [N3]\n│       └── Americano : 1 [N4]\n└── Croissant : 1 [N5]\n    └── Americano : 1 [N6]"
+    },
+    {
+      "step": 5,
+      "transaction_id": "T005",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 3 -> 4.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 3 -> 4."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 4 [N1]\n│   └── Croissant : 4 [N2]\n│       ├── Donat : 2 [N3]\n│       └── Americano : 1 [N4]\n└── Croissant : 1 [N5]\n    └── Americano : 1 [N6]"
+    },
+    {
+      "step": 6,
+      "transaction_id": "T006",
+      "inserted_items": [
+        "Donat",
+        "Teh"
+      ],
+      "weight": 1,
+      "actions": [
+        "Buat node baru 'Donat' (N7) di bawah NULL dengan counter = 1 dan hubungkan ke Header Table.",
+        "Buat node baru 'Teh' (N8) di bawah Donat (N7) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 4 [N1]\n│   └── Croissant : 4 [N2]\n│       ├── Donat : 2 [N3]\n│       └── Americano : 1 [N4]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 1 [N7]\n    └── Teh : 1 [N8]"
+    },
+    {
+      "step": 7,
+      "transaction_id": "T007",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Donat"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 4 -> 5.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 4 -> 5.",
+        "Gabung prefix pada node 'Donat' (N3) di bawah Croissant (N2): counter naik 2 -> 3."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 5 [N1]\n│   └── Croissant : 5 [N2]\n│       ├── Donat : 3 [N3]\n│       └── Americano : 1 [N4]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 1 [N7]\n    └── Teh : 1 [N8]"
+    },
+    {
+      "step": 8,
+      "transaction_id": "T008",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Americano"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 5 -> 6.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 5 -> 6.",
+        "Gabung prefix pada node 'Americano' (N4) di bawah Croissant (N2): counter naik 1 -> 2."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 6 [N1]\n│   └── Croissant : 6 [N2]\n│       ├── Donat : 3 [N3]\n│       └── Americano : 2 [N4]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 1 [N7]\n    └── Teh : 1 [N8]"
+    },
+    {
+      "step": 9,
+      "transaction_id": "T009",
+      "inserted_items": [
+        "Donat",
+        "Teh"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Donat' (N7) di bawah NULL: counter naik 1 -> 2.",
+        "Gabung prefix pada node 'Teh' (N8) di bawah Donat (N7): counter naik 1 -> 2."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 6 [N1]\n│   └── Croissant : 6 [N2]\n│       ├── Donat : 3 [N3]\n│       └── Americano : 2 [N4]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 2 [N7]\n    └── Teh : 2 [N8]"
+    },
+    {
+      "step": 10,
+      "transaction_id": "T010",
+      "inserted_items": [
+        "Kopi Susu",
+        "Croissant",
+        "Donat",
+        "Teh"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 6 -> 7.",
+        "Gabung prefix pada node 'Croissant' (N2) di bawah Kopi Susu (N1): counter naik 6 -> 7.",
+        "Gabung prefix pada node 'Donat' (N3) di bawah Croissant (N2): counter naik 3 -> 4.",
+        "Buat node baru 'Teh' (N9) di bawah Donat (N3) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 7 [N1]\n│   └── Croissant : 7 [N2]\n│       ├── Donat : 4 [N3]\n│       │   └── Teh : 1 [N9]\n│       └── Americano : 2 [N4]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 2 [N7]\n    └── Teh : 2 [N8]"
+    },
+    {
+      "step": 11,
+      "transaction_id": "T011",
+      "inserted_items": [
+        "Kopi Susu",
+        "Americano"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 7 -> 8.",
+        "Buat node baru 'Americano' (N10) di bawah Kopi Susu (N1) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 8 [N1]\n│   ├── Croissant : 7 [N2]\n│   │   ├── Donat : 4 [N3]\n│   │   │   └── Teh : 1 [N9]\n│   │   └── Americano : 2 [N4]\n│   └── Americano : 1 [N10]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 2 [N7]\n    └── Teh : 2 [N8]"
+    },
+    {
+      "step": 12,
+      "transaction_id": "T012",
+      "inserted_items": [
+        "Kopi Susu",
+        "Donat"
+      ],
+      "weight": 1,
+      "actions": [
+        "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 8 -> 9.",
+        "Buat node baru 'Donat' (N11) di bawah Kopi Susu (N1) dengan counter = 1 dan hubungkan ke Header Table."
+      ],
+      "tree_ascii": "NULL (Root)\n├── Kopi Susu : 9 [N1]\n│   ├── Croissant : 7 [N2]\n│   │   ├── Donat : 4 [N3]\n│   │   │   └── Teh : 1 [N9]\n│   │   └── Americano : 2 [N4]\n│   ├── Americano : 1 [N10]\n│   └── Donat : 1 [N11]\n├── Croissant : 1 [N5]\n│   └── Americano : 1 [N6]\n└── Donat : 2 [N7]\n    └── Teh : 2 [N8]"
+    }
+  ]
+}

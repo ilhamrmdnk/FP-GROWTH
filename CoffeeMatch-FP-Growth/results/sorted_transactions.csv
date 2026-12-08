@@ -1,0 +1,13 @@
+Transaction_ID,Sebelum_Pengurutan,Item_Dieliminasi,Sesudah_Pengurutan
+T001,Kopi Susu; Croissant; Donat,-,Kopi Susu; Croissant; Donat
+T002,Croissant; Kopi Susu; Americano,-,Kopi Susu; Croissant; Americano
+T003,Donat; Kopi Susu; Croissant; Roti Cokelat,Roti Cokelat,Kopi Susu; Croissant; Donat
+T004,Americano; Croissant,-,Croissant; Americano
+T005,Kopi Susu; Croissant,-,Kopi Susu; Croissant
+T006,Teh; Donat,-,Donat; Teh
+T007,Croissant; Kopi Susu; Donat,-,Kopi Susu; Croissant; Donat
+T008,Americano; Kopi Susu; Croissant,-,Kopi Susu; Croissant; Americano
+T009,Teh; Donat; Roti Cokelat,Roti Cokelat,Donat; Teh
+T010,Kopi Susu; Croissant; Donat; Teh,-,Kopi Susu; Croissant; Donat; Teh
+T011,Americano; Kopi Susu,-,Kopi Susu; Americano
+T012,Donat; Kopi Susu,-,Kopi Susu; Donat

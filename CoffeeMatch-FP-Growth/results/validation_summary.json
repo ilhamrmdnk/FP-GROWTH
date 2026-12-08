@@ -1,0 +1,428 @@
+{
+  "fpgrowth_validation": {
+    "total_transactions_checked": 12,
+    "all_item_frequencies_valid": true,
+    "tree_root_counter_sum": 12,
+    "expected_non_empty_transactions": 12,
+    "tree_structure_valid": true,
+    "manual_frequent_itemsets_count": 12,
+    "mlxtend_frequent_itemsets_count": 12,
+    "ground_truth_frequent_itemsets_count": 12,
+    "missing_in_manual": [],
+    "extra_in_manual": [],
+    "all_frequent_itemsets_valid": true,
+    "item_frequency_checks": [
+      {
+        "item": "Kopi Susu",
+        "table_frequency": 9,
+        "direct_frequency": 9,
+        "fp_tree_header_count": 9,
+        "fp_tree_node_sum": 9,
+        "table_support": 0.75,
+        "direct_support": 0.75,
+        "is_valid": true
+      },
+      {
+        "item": "Croissant",
+        "table_frequency": 8,
+        "direct_frequency": 8,
+        "fp_tree_header_count": 8,
+        "fp_tree_node_sum": 8,
+        "table_support": 0.6667,
+        "direct_support": 0.6667,
+        "is_valid": true
+      },
+      {
+        "item": "Donat",
+        "table_frequency": 7,
+        "direct_frequency": 7,
+        "fp_tree_header_count": 7,
+        "fp_tree_node_sum": 7,
+        "table_support": 0.5833,
+        "direct_support": 0.5833,
+        "is_valid": true
+      },
+      {
+        "item": "Americano",
+        "table_frequency": 4,
+        "direct_frequency": 4,
+        "fp_tree_header_count": 4,
+        "fp_tree_node_sum": 4,
+        "table_support": 0.3333,
+        "direct_support": 0.3333,
+        "is_valid": true
+      },
+      {
+        "item": "Teh",
+        "table_frequency": 3,
+        "direct_frequency": 3,
+        "fp_tree_header_count": 3,
+        "fp_tree_node_sum": 3,
+        "table_support": 0.25,
+        "direct_support": 0.25,
+        "is_valid": true
+      },
+      {
+        "item": "Roti Cokelat",
+        "table_frequency": 2,
+        "direct_frequency": 2,
+        "fp_tree_header_count": null,
+        "fp_tree_node_sum": null,
+        "table_support": 0.1667,
+        "direct_support": 0.1667,
+        "is_valid": true
+      }
+    ],
+    "itemset_comparisons": [
+      {
+        "itemset": [
+          "Americano"
+        ],
+        "ground_truth_count": 4,
+        "manual_fptree_count": 4,
+        "mlxtend_count": 4,
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Croissant"
+        ],
+        "ground_truth_count": 8,
+        "manual_fptree_count": 8,
+        "mlxtend_count": 8,
+        "manual_support": 0.6667,
+        "mlxtend_support": 0.6667,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Donat"
+        ],
+        "ground_truth_count": 7,
+        "manual_fptree_count": 7,
+        "mlxtend_count": 7,
+        "manual_support": 0.5833,
+        "mlxtend_support": 0.5833,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Kopi Susu"
+        ],
+        "ground_truth_count": 9,
+        "manual_fptree_count": 9,
+        "mlxtend_count": 9,
+        "manual_support": 0.75,
+        "mlxtend_support": 0.75,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Teh"
+        ],
+        "ground_truth_count": 3,
+        "manual_fptree_count": 3,
+        "mlxtend_count": 3,
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Americano",
+          "Croissant"
+        ],
+        "ground_truth_count": 3,
+        "manual_fptree_count": 3,
+        "mlxtend_count": 3,
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Americano",
+          "Kopi Susu"
+        ],
+        "ground_truth_count": 3,
+        "manual_fptree_count": 3,
+        "mlxtend_count": 3,
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Croissant",
+          "Donat"
+        ],
+        "ground_truth_count": 4,
+        "manual_fptree_count": 4,
+        "mlxtend_count": 4,
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Croissant",
+          "Kopi Susu"
+        ],
+        "ground_truth_count": 7,
+        "manual_fptree_count": 7,
+        "mlxtend_count": 7,
+        "manual_support": 0.5833,
+        "mlxtend_support": 0.5833,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Donat",
+          "Kopi Susu"
+        ],
+        "ground_truth_count": 5,
+        "manual_fptree_count": 5,
+        "mlxtend_count": 5,
+        "manual_support": 0.4167,
+        "mlxtend_support": 0.4167,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Donat",
+          "Teh"
+        ],
+        "ground_truth_count": 3,
+        "manual_fptree_count": 3,
+        "mlxtend_count": 3,
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "is_valid": true
+      },
+      {
+        "itemset": [
+          "Croissant",
+          "Donat",
+          "Kopi Susu"
+        ],
+        "ground_truth_count": 4,
+        "manual_fptree_count": 4,
+        "mlxtend_count": 4,
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "is_valid": true
+      }
+    ]
+  },
+  "association_rules_validation": {
+    "total_manual_rules": 18,
+    "total_mlxtend_rules": 18,
+    "manual_passed_rules_count": 8,
+    "mlxtend_passed_rules_count": 8,
+    "passed_count_valid": true,
+    "all_rule_metrics_valid": true,
+    "rule_comparisons": [
+      {
+        "rule": "{Teh} -> {Donat}",
+        "status": "Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 1.0,
+        "mlxtend_confidence": 1.0,
+        "manual_lift": 1.7143,
+        "mlxtend_lift": 1.7143,
+        "is_valid": true
+      },
+      {
+        "rule": "{Croissant, Donat} -> {Kopi Susu}",
+        "status": "Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 1.0,
+        "mlxtend_confidence": 1.0,
+        "manual_lift": 1.3333,
+        "mlxtend_lift": 1.3333,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu, Donat} -> {Croissant}",
+        "status": "Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.8,
+        "mlxtend_confidence": 0.8,
+        "manual_lift": 1.2,
+        "mlxtend_lift": 1.2,
+        "is_valid": true
+      },
+      {
+        "rule": "{Croissant} -> {Kopi Susu}",
+        "status": "Lolos",
+        "manual_support": 0.5833,
+        "mlxtend_support": 0.5833,
+        "manual_confidence": 0.875,
+        "mlxtend_confidence": 0.875,
+        "manual_lift": 1.1667,
+        "mlxtend_lift": 1.1667,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu} -> {Croissant}",
+        "status": "Lolos",
+        "manual_support": 0.5833,
+        "mlxtend_support": 0.5833,
+        "manual_confidence": 0.7778,
+        "mlxtend_confidence": 0.7778,
+        "manual_lift": 1.1667,
+        "mlxtend_lift": 1.1667,
+        "is_valid": true
+      },
+      {
+        "rule": "{Americano} -> {Croissant}",
+        "status": "Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 0.75,
+        "mlxtend_confidence": 0.75,
+        "manual_lift": 1.125,
+        "mlxtend_lift": 1.125,
+        "is_valid": true
+      },
+      {
+        "rule": "{Americano} -> {Kopi Susu}",
+        "status": "Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 0.75,
+        "mlxtend_confidence": 0.75,
+        "manual_lift": 1.0,
+        "mlxtend_lift": 1.0,
+        "is_valid": true
+      },
+      {
+        "rule": "{Donat} -> {Kopi Susu}",
+        "status": "Lolos",
+        "manual_support": 0.4167,
+        "mlxtend_support": 0.4167,
+        "manual_confidence": 0.7143,
+        "mlxtend_confidence": 0.7143,
+        "manual_lift": 0.9524,
+        "mlxtend_lift": 0.9524,
+        "is_valid": true
+      },
+      {
+        "rule": "{Donat} -> {Croissant}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.5714,
+        "mlxtend_confidence": 0.5714,
+        "manual_lift": 0.8571,
+        "mlxtend_lift": 0.8571,
+        "is_valid": true
+      },
+      {
+        "rule": "{Donat} -> {Kopi Susu, Croissant}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.5714,
+        "mlxtend_confidence": 0.5714,
+        "manual_lift": 0.9796,
+        "mlxtend_lift": 0.9796,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu, Croissant} -> {Donat}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.5714,
+        "mlxtend_confidence": 0.5714,
+        "manual_lift": 0.9796,
+        "mlxtend_lift": 0.9796,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu} -> {Donat}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.4167,
+        "mlxtend_support": 0.4167,
+        "manual_confidence": 0.5556,
+        "mlxtend_confidence": 0.5556,
+        "manual_lift": 0.9524,
+        "mlxtend_lift": 0.9524,
+        "is_valid": true
+      },
+      {
+        "rule": "{Croissant} -> {Donat}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.5,
+        "mlxtend_confidence": 0.5,
+        "manual_lift": 0.8571,
+        "mlxtend_lift": 0.8571,
+        "is_valid": true
+      },
+      {
+        "rule": "{Croissant} -> {Kopi Susu, Donat}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.5,
+        "mlxtend_confidence": 0.5,
+        "manual_lift": 1.2,
+        "mlxtend_lift": 1.2,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu} -> {Croissant, Donat}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.3333,
+        "mlxtend_support": 0.3333,
+        "manual_confidence": 0.4444,
+        "mlxtend_confidence": 0.4444,
+        "manual_lift": 1.3333,
+        "mlxtend_lift": 1.3333,
+        "is_valid": true
+      },
+      {
+        "rule": "{Donat} -> {Teh}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 0.4286,
+        "mlxtend_confidence": 0.4286,
+        "manual_lift": 1.7143,
+        "mlxtend_lift": 1.7143,
+        "is_valid": true
+      },
+      {
+        "rule": "{Croissant} -> {Americano}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 0.375,
+        "mlxtend_confidence": 0.375,
+        "manual_lift": 1.125,
+        "mlxtend_lift": 1.125,
+        "is_valid": true
+      },
+      {
+        "rule": "{Kopi Susu} -> {Americano}",
+        "status": "Tidak Lolos",
+        "manual_support": 0.25,
+        "mlxtend_support": 0.25,
+        "manual_confidence": 0.3333,
+        "mlxtend_confidence": 0.3333,
+        "manual_lift": 1.0,
+        "mlxtend_lift": 1.0,
+        "is_valid": true
+      }
+    ]
+  },
+  "overall_valid": true
+}

@@ -1,0 +1,58 @@
+{
+  "project_name": "CoffeeMatch - Association Analysis Using FP-Growth",
+  "business_name": "CoffeeMatch",
+  "business_type": "Coffee Shop (Simulasi Fiktif)",
+  "paths": {
+    "transactions_csv": "data/transactions.csv",
+    "results_dir": "results",
+    "conditional_trees_dir": "results/conditional_trees",
+    "visualizations_dir": "visualizations"
+  },
+  "preprocessing": {
+    "item_delimiter": ";",
+    "normalize_case": "title",
+    "deduplicate_items_in_transaction": true,
+    "drop_empty_transactions": true
+  },
+  "parameters": {
+    "expected_total_transactions": 12,
+    "min_support": 0.25,
+    "min_support_count": 3,
+    "use_min_support_ratio": true,
+    "min_confidence": 0.60,
+    "decimal_precision": 4
+  },
+  "product_catalog": {
+    "P1": {
+      "name": "Kopi Susu",
+      "category": "Minuman"
+    },
+    "P2": {
+      "name": "Americano",
+      "category": "Minuman"
+    },
+    "P3": {
+      "name": "Teh",
+      "category": "Minuman"
+    },
+    "P4": {
+      "name": "Croissant",
+      "category": "Makanan Ringan"
+    },
+    "P5": {
+      "name": "Donat",
+      "category": "Makanan Ringan"
+    },
+    "P6": {
+      "name": "Roti Cokelat",
+      "category": "Makanan Ringan"
+    }
+  },
+  "parameter_explanations": {
+    "expected_total_transactions": "Jumlah transaksi dalam dataset simulasi awal (12 transaksi). Digunakan sebagai acuan validasi pembacaan data.",
+    "min_support": "Batas minimum proporsi kemunculan itemset terhadap seluruh transaksi (0.25 atau 25%). Semakin tinggi nilai min_support, semakin sedikit frequent itemset yang lolos.",
+    "min_support_count": "Jumlah kemunculan absolut minimum itemset agar dianggap frequent (ceil(0.25 * 12) = 3 transaksi). Jika use_min_support_ratio bernilai true, nilai ini dihitung otomatis dari min_support * total_transaksi.",
+    "min_confidence": "Batas minimum tingkat keyakinan aturan asosiasi A -> B (0.60 atau 60%). Mengukur peluang pelanggan membeli B jika diketahui sudah membeli A.",
+    "decimal_precision": "Jumlah angka di belakang koma untuk pembulatan pelaporan metrik numerik."
+  }
+}

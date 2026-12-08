@@ -1,0 +1,168 @@
+{
+  "suffix_item": "Americano",
+  "suffix_frequency": 4,
+  "prefix_paths": [
+    {
+      "path": [
+        "Kopi Susu",
+        "Croissant"
+      ],
+      "frequency": 2
+    },
+    {
+      "path": [
+        "Croissant"
+      ],
+      "frequency": 1
+    },
+    {
+      "path": [
+        "Kopi Susu"
+      ],
+      "frequency": 1
+    }
+  ],
+  "raw_item_counts_in_cpb": {
+    "Kopi Susu": 3,
+    "Croissant": 3
+  },
+  "surviving_items_min_support": {
+    "Kopi Susu": 3,
+    "Croissant": 3
+  },
+  "eliminated_items_below_min_support": {},
+  "conditional_fp_tree": {
+    "total_nodes_including_root": 4,
+    "header_table": [
+      {
+        "item": "Kopi Susu",
+        "total_count": 3,
+        "node_chain": [
+          {
+            "node_id": "N1",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "item": "Croissant",
+        "total_count": 3,
+        "node_chain": [
+          {
+            "node_id": "N2",
+            "count": 2
+          },
+          {
+            "node_id": "N3",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "tree": {
+      "node_id": "N0",
+      "item": "NULL",
+      "count": 0,
+      "parent_id": null,
+      "next_node_link_id": null,
+      "children": [
+        {
+          "node_id": "N1",
+          "item": "Kopi Susu",
+          "count": 3,
+          "parent_id": "N0",
+          "next_node_link_id": null,
+          "children": [
+            {
+              "node_id": "N2",
+              "item": "Croissant",
+              "count": 2,
+              "parent_id": "N1",
+              "next_node_link_id": "N3",
+              "children": []
+            }
+          ]
+        },
+        {
+          "node_id": "N3",
+          "item": "Croissant",
+          "count": 1,
+          "parent_id": "N0",
+          "next_node_link_id": null,
+          "children": []
+        }
+      ]
+    },
+    "construction_steps": [
+      {
+        "step": 0,
+        "transaction_id": "INIT",
+        "inserted_items": [],
+        "actions": [
+          "Inisialisasi simpul akar Root (NULL) dengan counter = 0."
+        ],
+        "tree_ascii": "NULL (Root)"
+      },
+      {
+        "step": 1,
+        "transaction_id": "CPB_1",
+        "inserted_items": [
+          "Kopi Susu",
+          "Croissant"
+        ],
+        "weight": 2,
+        "actions": [
+          "Buat node baru 'Kopi Susu' (N1) di bawah NULL dengan counter = 2 dan hubungkan ke Header Table.",
+          "Buat node baru 'Croissant' (N2) di bawah Kopi Susu (N1) dengan counter = 2 dan hubungkan ke Header Table."
+        ],
+        "tree_ascii": "NULL (Root)\n└── Kopi Susu : 2 [N1]\n    └── Croissant : 2 [N2]"
+      },
+      {
+        "step": 2,
+        "transaction_id": "CPB_2",
+        "inserted_items": [
+          "Croissant"
+        ],
+        "weight": 1,
+        "actions": [
+          "Buat node baru 'Croissant' (N3) di bawah NULL dengan counter = 1 dan hubungkan ke Header Table."
+        ],
+        "tree_ascii": "NULL (Root)\n├── Kopi Susu : 2 [N1]\n│   └── Croissant : 2 [N2]\n└── Croissant : 1 [N3]"
+      },
+      {
+        "step": 3,
+        "transaction_id": "CPB_3",
+        "inserted_items": [
+          "Kopi Susu"
+        ],
+        "weight": 1,
+        "actions": [
+          "Gabung prefix pada node 'Kopi Susu' (N1) di bawah NULL: counter naik 2 -> 3."
+        ],
+        "tree_ascii": "NULL (Root)\n├── Kopi Susu : 3 [N1]\n│   └── Croissant : 2 [N2]\n└── Croissant : 1 [N3]"
+      }
+    ]
+  },
+  "generated_frequent_patterns": [
+    {
+      "itemset": [
+        "Americano"
+      ],
+      "frequency": 4
+    },
+    {
+      "itemset": [
+        "Kopi Susu",
+        "Americano"
+      ],
+      "frequency": 3
+    },
+    {
+      "itemset": [
+        "Croissant",
+        "Americano"
+      ],
+      "frequency": 3
+    }
+  ]
+}

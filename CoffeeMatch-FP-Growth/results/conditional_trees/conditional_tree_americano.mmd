@@ -1,0 +1,10 @@
+%% Conditional FP-Tree untuk Suffix 'Americano'
+flowchart TD
+    N0(["NULL (Root)"])
+    N1["Kopi Susu : 3"]
+    N0 --> N1
+    N2["Croissant : 2"]
+    N1 --> N2
+    N3["Croissant : 1"]
+    N0 --> N3
+    N2 -. node-link .-> N3

@@ -1,0 +1,6 @@
+Suffix_Item,Frekuensi_Suffix,Frekuensi_Item_CPB,Item_Lolos_MinSupport,Item_Tidak_Lolos,Frequent_Pattern_Dihasilkan
+Teh,3,"Donat: 3, Kopi Susu: 1, Croissant: 1",Donat: 3,"Kopi Susu: 1, Croissant: 1","{Teh}: 3; {Donat, Teh}: 3"
+Americano,4,"Kopi Susu: 3, Croissant: 3","Kopi Susu: 3, Croissant: 3",-,"{Americano}: 4; {Kopi Susu, Americano}: 3; {Croissant, Americano}: 3"
+Donat,7,"Kopi Susu: 5, Croissant: 4","Kopi Susu: 5, Croissant: 4",-,"{Donat}: 7; {Kopi Susu, Donat}: 5; {Croissant, Donat}: 4; {Kopi Susu, Croissant, Donat}: 4"
+Croissant,8,Kopi Susu: 7,Kopi Susu: 7,-,"{Croissant}: 8; {Kopi Susu, Croissant}: 7"
+Kopi Susu,9,-,- (Pohon Bersyarat Kosong),-,{Kopi Susu}: 9

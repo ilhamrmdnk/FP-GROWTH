@@ -1,0 +1,31 @@
+%% FP-Tree CoffeeMatch (12 Transaksi, Minimum Support Count = 3)
+flowchart TD
+    N0(["NULL (Root)"])
+    N1["Kopi Susu : 9"]
+    N0 --> N1
+    N2["Croissant : 7"]
+    N1 --> N2
+    N3["Donat : 4"]
+    N2 --> N3
+    N9["Teh : 1"]
+    N3 --> N9
+    N4["Americano : 2"]
+    N2 --> N4
+    N10["Americano : 1"]
+    N1 --> N10
+    N11["Donat : 1"]
+    N1 --> N11
+    N5["Croissant : 1"]
+    N0 --> N5
+    N6["Americano : 1"]
+    N5 --> N6
+    N7["Donat : 2"]
+    N0 --> N7
+    N8["Teh : 2"]
+    N7 --> N8
+    N2 -. node-link .-> N5
+    N3 -. node-link .-> N7
+    N7 -. node-link .-> N11
+    N4 -. node-link .-> N6
+    N6 -. node-link .-> N10
+    N8 -. node-link .-> N9

@@ -1,0 +1,13 @@
+Transaction_ID,Raw_Items,Normalized_Items,Item_Count,Kopi Susu,Americano,Teh,Croissant,Donat,Roti Cokelat
+T001,Kopi Susu; Croissant; Donat,Kopi Susu; Croissant; Donat,3,1,0,0,1,1,0
+T002,Croissant; Kopi Susu; Americano,Croissant; Kopi Susu; Americano,3,1,1,0,1,0,0
+T003,Donat; Kopi Susu; Croissant; Roti Cokelat,Donat; Kopi Susu; Croissant; Roti Cokelat,4,1,0,0,1,1,1
+T004,Americano; Croissant,Americano; Croissant,2,0,1,0,1,0,0
+T005,Kopi Susu; Croissant,Kopi Susu; Croissant,2,1,0,0,1,0,0
+T006,Teh; Donat,Teh; Donat,2,0,0,1,0,1,0
+T007,Croissant; Kopi Susu; Donat,Croissant; Kopi Susu; Donat,3,1,0,0,1,1,0
+T008,Americano; Kopi Susu; Croissant,Americano; Kopi Susu; Croissant,3,1,1,0,1,0,0
+T009,Teh; Donat; Roti Cokelat,Teh; Donat; Roti Cokelat,3,0,0,1,0,1,1
+T010,Kopi Susu; Croissant; Donat; Teh,Kopi Susu; Croissant; Donat; Teh,4,1,0,1,1,1,0
+T011,Americano; Kopi Susu,Americano; Kopi Susu,2,1,1,0,0,0,0
+T012,Donat; Kopi Susu,Donat; Kopi Susu,2,1,0,0,0,1,0
