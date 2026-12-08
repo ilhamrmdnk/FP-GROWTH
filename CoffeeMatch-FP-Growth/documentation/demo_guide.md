@@ -1,108 +1,114 @@
 # Panduan Demonstrasi Langsung (*Live Demo Guide*) – Studi Kasus CoffeeMatch
 
-Panduan ini disusun sebagai **alur presentasi tanpa slide (tanpa PPT)** ketika Anda menjelaskan tugas **Association Analysis – Implementasi Algoritma FP-Growth** secara langsung kepada dosen mata kuliah **Pengantar Sains Data (PSD)** dengan membuka file-file proyek di editor (VS Code / Antigravity) dan terminal.
+Panduan ini berisi urutan langkah dan narasi siap baca ketika Anda mendemonstrasikan proyek **CoffeeMatch – Implementasi Algoritma FP-Growth** secara langsung kepada dosen mata kuliah **Pengantar Sains Data (PSD)** dengan membuka file-file nyata di folder `documentation/`, `data/`, `config/`, `results/`, `visualizations/`, dan menjalankan `main.py` (tanpa slide presentasi/PPT).
 
 ---
 
-## Persiapan Sebelum Demonstrasi (1 Menit)
+## Persiapan Singkat Sebelum Demo
 
-1. Buka folder `CoffeeMatch-FP-Growth/` pada code editor.
-2. Buka panel terminal di bagian bawah editor dan pastikan berada pada folder proyek:
+1. Buka folder `CoffeeMatch-FP-Growth/` pada code editor (VS Code / Antigravity).
+2. Buka terminal dan arahkan ke folder proyek:
    ```bash
    cd "/media/ilham/Local Disk/psd/FP GROWTH/CoffeeMatch-FP-Growth"
    ```
-3. Siapkan urutan tab file sesuai 11 tahapan di bawah ini agar perpindahan penjelasan mengalir rapi.
 
 ---
 
-## Urutan Alur Demonstrasi dan Narasi Penjelasan
+## Urutan Demonstrasi dan Narasi Penjelasan
 
-### Tahap 1 – Menjelaskan Latar Belakang dan Permasalahan Bisnis
-- **File yang Dibuka:** `documentation/study_case.md` (Bagian 1 – 6)
-- **Hal yang Ditunjukkan di Layar:** Identitas CoffeeMatch, 4 poin permasalahan bisnis, tujuan analisis, dan tabel parameter (`Minimum Support = 25%`, `Minimum Confidence = 60%`).
+### Tahap 1 – Membuka `documentation/study_case.md` untuk Menjelaskan Permasalahan
+- **File yang Dibuka:** `documentation/study_case.md` (Bagian 1–6) dan `config/config.json`
+- **Yang Ditunjuk di Layar:** Identitas CoffeeMatch, 4 permasalahan bisnis, tujuan analisis, serta parameter di `config/config.json` (`expected_total_transactions: 12`, `min_support: 0.25`, `min_support_count: 3`, `min_confidence: 0.60`).
 - **Narasi Singkat:**
-  > *"Selamat pagi/siang Bapak/Ibu Dosen. Pada tugas Pengantar Sains Data ini, saya mengangkat studi kasus simulasi bernama **CoffeeMatch**, sebuah coffee shop yang memiliki data struk pembelian pelanggan namun belum mengetahui kombinasi produk yang sering dibeli bersamaan untuk strategi bundling dan cross-selling. Untuk menyelesaikannya tanpa pembangkitan kandidat berulang seperti Apriori, saya mengimplementasikan algoritma **FP-Growth** dengan parameter awal 12 transaksi, Minimum Support 25% atau minimal 3 transaksi, serta Minimum Confidence 60%."*
+  > *"Selamat pagi/siang Bapak/Ibu Dosen. Pada tugas ini saya merancang studi kasus simulasi bernama **CoffeeMatch**, sebuah coffee shop yang memiliki data transaksi pelanggan tetapi belum mengetahui kombinasi produk yang sering dibeli bersamaan untuk strategi bundling dan rekomendasi kasir. Saya menyelesaikannya menggunakan algoritma **FP-Growth** dengan parameter pada `config/config.json`: 12 transaksi, Minimum Support 25% atau minimal 3 transaksi, serta Minimum Confidence 60%."*
 
 ---
 
-### Tahap 2 – Memperlihatkan Dataset Simulasi dan Kamus Data
-- **File yang Dibuka:** `data/transactions.csv` (dan sekilas `data/data_dictionary.md` serta `config/config.json`)
-- **Hal yang Ditunjukkan di Layar:** 12 baris transaksi (`T001`–`T012`) yang memuat variasi dari 6 produk (`Kopi Susu`, `Americano`, `Teh`, `Croissant`, `Donat`, `Roti Cokelat`), serta parameter di `config/config.json` yang dapat diubah secara dinamis.
+### Tahap 2 – Membuka `data/transactions.csv` dan `results/preprocessed_transactions.csv`
+- **File yang Dibuka:** `data/transactions.csv`, `data/data_dictionary.md`, lalu **`results/preprocessed_transactions.csv`**
+- **Yang Ditunjuk di Layar:**
+  - `data/transactions.csv`: kolom `Transaction_ID,Items` (`T001` s.d. `T012`).
+  - `results/preprocessed_transactions.csv`: 10 kolom hasil preprocessing (`Transaction_ID`, `Raw_Items`, `Normalized_Items`, `Item_Count`, serta matriks biner `1`/`0` untuk `Kopi Susu`, `Americano`, `Teh`, `Croissant`, `Donat`, `Roti Cokelat`).
 - **Narasi Singkat:**
-  > *"Berikut dataset simulasi di `data/transactions.csv` yang terdiri atas 12 transaksi dan 6 jenis produk—3 minuman dan 3 makanan ringan. Urutan produk pada kolom `Items` masih mengikuti urutan pencatatan kasir, misalnya `T003` mencatat `Donat; Kopi Susu; Croissant; Roti Cokelat`. Seluruh parameter ambang batas saya simpan terpisah di `config/config.json`, dan sebelum dianalisis data terlebih dahulu melewati tahap preprocessing ke `results/preprocessed_transactions.csv`."*
+  > *"Ini adalah dataset mentah di `data/transactions.csv` berisi 12 transaksi atas 6 produk. Setelah melewati tahap preprocessing, hasilnya tersimpan di `results/preprocessed_transactions.csv` yang memeriksa data kosong dan duplikasi struk, menormalisasi nama item, menghitung `Item_Count`, sekaligus mengubah tiap transaksi menjadi matriks biner 1 dan 0."*
 
 ---
 
-### Tahap 3 – Menjelaskan Frekuensi Produk dan Penyaringan Minimum Support
-- **File yang Dibuka:** `results/item_frequencies.csv` dan `visualizations/item_frequencies.png`
-- **Hal yang Ditunjukkan di Layar:** Perbedaan 5 produk berstatus `Lolos` (`Kopi Susu: 9`, `Croissant: 8`, `Donat: 7`, `Americano: 4`, `Teh: 3`) dan 1 produk `Tidak Lolos` (`Roti Cokelat: 2` atau `16,67% < 25%`).
+### Tahap 3 – Membuka `results/item_frequencies.csv` untuk Menjelaskan Frekuensi dan Support
+- **File yang Dibuka:** **`results/item_frequencies.csv`** (didampingi `visualizations/item_frequencies.png`)
+- **Yang Ditunjuk di Layar:** Keempat kolom `Item,Frekuensi,Support,Status` — 5 item berstatus `Lolos` (`Kopi Susu: 9 / 0.75`, `Croissant: 8 / 0.6667`, `Donat: 7 / 0.5833`, `Americano: 4 / 0.3333`, `Teh: 3 / 0.25`) dan 1 item `Tidak Lolos` (`Roti Cokelat: 2 / 0.1667`).
 - **Narasi Singkat:**
-  > *"Pada pemindaian dataset pertama, kita menghitung frekuensi kemunculan tiap produk. Karena Minimum Support adalah 25% dari 12 transaksi—yaitu minimal 3 transaksi—terdapat 5 produk yang lolos: Kopi Susu (9), Croissant (8), Donat (7), Americano (4), dan Teh (3). Sementara **Roti Cokelat** hanya muncul 2 kali (16,67%), sehingga tidak lolos Minimum Support dan langsung dipangkas karena kombinasi apa pun yang memuat Roti Cokelat tidak mungkin mencapai frekuensi 3."*
+  > *"Pada pemindaian pertama ke `results/item_frequencies.csv`, kita menghitung frekuensi dan nilai Support tiap produk. Dengan batas Minimum Support 0.25 atau 3 transaksi, lima produk dinyatakan `Lolos`, sedangkan **Roti Cokelat** yang hanya muncul 2 kali (`Support = 0.1667`) berstatus `Tidak Lolos` sehingga dieliminasi sebelum membangun FP-Tree."*
 
 ---
 
-### Tahap 4 – Menunjukkan Pengurutan Transaksi Berdasarkan Frekuensi Global
-- **File yang Dibuka:** `results/sorted_transactions.csv`
-- **Hal yang Ditunjukkan di Layar:** Perbandingan kolom `Sebelum_Pengurutan`, `Item_Dieliminasi`, dan `Sesudah_Pengurutan` (misalnya `T003` dan `T008`).
+### Tahap 4 – Membuka `results/sorted_transactions.csv` untuk Menunjukkan Pengurutan
+- **File yang Dibuka:** **`results/sorted_transactions.csv`**
+- **Yang Ditunjuk di Layar:** Kolom `Transaction_ID`, `Sebelum_Pengurutan`, `Item_Dieliminasi` (`Roti Cokelat` pada `T003` dan `T009`, lainnya `-`), serta `Sesudah_Pengurutan` (mengikuti urutan `Kopi Susu > Croissant > Donat > Americano > Teh`).
 - **Narasi Singkat:**
-  > *"Sebelum membangun FP-Tree, setiap transaksi dibersihkan dari `Roti Cokelat` lalu diurutkan berdasarkan frekuensi global tertinggi ke terendah: `Kopi Susu > Croissant > Donat > Americano > Teh`. Sebagai contoh, pada `T008`, urutan awal `Americano; Kopi Susu; Croissant` diurutkan menjadi `Kopi Susu; Croissant; Americano`. Pengurutan ini sangat krusial agar transaksi-transaksi berbagi jalur awalan atau shared prefix yang sama di dekat akar pohon, sehingga FP-Tree menjadi padat dan efisien."*
+  > *"Di `results/sorted_transactions.csv`, `Roti Cokelat` dihapus dari `T003` dan `T009`, lalu sisa produk di setiap transaksi diurutkan dari frekuensi global tertinggi ke terendah. Misalnya pada `T008`, `Americano; Kopi Susu; Croissant` diurutkan menjadi `Kopi Susu; Croissant; Americano` agar menyatu dengan jalur `T002` di dekat akar FP-Tree."*
 
 ---
 
-### Tahap 5 – Menjelaskan Konstruksi dan Struktur Akhir FP-Tree
-- **File yang Dibuka:** `results/fp_tree.png` (didampingi `documentation/manual_calculation.md` Bagian 5 atau `results/fp_tree_structure.json`)
-- **Hal yang Ditunjukkan di Layar:** Simpul akar `NULL`, 3 cabang utama (`Kopi Susu: 9`, `Croissant: 1`, `Donat: 2`), penambahan counter saat prefix sama, serta kotak **HEADER TABLE** di kiri beserta garis putus-putus **Node-Link**.
+### Tahap 5 – Membuka `results/fp_tree.png` (serta `fp_tree.mmd` & `fp_tree_structure.json`)
+- **File yang Dibuka:** **`results/fp_tree.png`**, **`results/fp_tree.mmd`**, dan **`results/fp_tree_structure.json`**
+- **Yang Ditunjuk di Layar:**
+  - Di `results/fp_tree.png`: Simpul `NULL (Root)`, 3 cabang utama (`Kopi Susu : 9 [N1]`, `Croissant : 1 [N5]`, `Donat : 2 [N7]`), kotak **HEADER TABLE** di sisi kiri, dan garis putus-putus **Node-Link**.
+  - Di `results/fp_tree_structure.json`: `total_nodes_including_root: 12` dan `construction_steps` (`step 0: INIT` sampai `step 12: T012`).
 - **Narasi Singkat:**
-  > *"Pemindaian dataset kedua memasukkan ke-12 transaksi terurut ke dalam FP-Tree dimulai dari `NULL`. Sembilan transaksi yang diawali Kopi Susu semuanya menyatu di node `N1 (Kopi Susu : 9)`, dan tujuh di antaranya berlanjut menyatu di `N2 (Croissant : 7)`. Sedangkan transaksi yang tidak membeli Kopi Susu membentuk cabang `N5 (Croissant : 1)` dan `N7 (Donat : 2)`. Perhatikan jumlah counter ketiga anak langsung dari `NULL` adalah `9 + 1 + 2 = 12`, artinya ke-12 transaksi terkompresi utuh. Garis putus-putus menunjukkan **Node-Link** dari Header Table yang menghubungkan item yang sama di cabang berbeda, seperti Donat pada `N3(4) -> N7(2) -> N11(1)` dengan total 7."*
+  > *"Hasil pemindaian kedua membentuk FP-Tree di `results/fp_tree.png`, dengan struktur detail per langkah transaksi tercatat di `results/fp_tree_structure.json` dan kode Mermaid di `results/fp_tree.mmd`. Sembilan transaksi yang diawali Kopi Susu bergabung pada node `N1 (Counter: 9)`, `T004` membentuk cabang `N5 (Croissant: 1)`, serta `T006` dan `T009` membentuk cabang `N7 (Donat: 2)`. Total counter anak langsung `NULL` adalah `9 + 1 + 2 = 12` transaksi, dan Header Table merangkai item yang sama lintas cabang melalui Node-Link."*
 
 ---
 
-### Tahap 6 – Menjelaskan Ekstraksi Conditional Pattern Base
-- **File yang Dibuka:** `results/conditional_pattern_base.csv`
-- **Hal yang Ditunjukkan di Layar:** Penelusuran *bottom-up* dari item berfrekuensi terkecil (`Teh`) hingga terbesar (`Kopi Susu`) beserta jalur prefix dan frekuensinya.
+### Tahap 6 – Membuka `results/conditional_pattern_base.csv` untuk Menjelaskan Pola Prefix
+- **File yang Dibuka:** **`results/conditional_pattern_base.csv`**
+- **Yang Ditunjuk di Layar:** Tiga kolom `Suffix Item,Prefix Path,Frequency` (9 baris dari `Teh` di bagian bawah Header Table hingga `Kopi Susu` yang bernilai `(Kosong / Langsung dari NULL),0`).
 - **Narasi Singkat:**
-  > *"Selanjutnya, proses penambangan FP-Tree dilakukan dari bawah Header Table ke atas tanpa membaca ulang file CSV. Untuk suffix **Teh**, kita telusuri dua node Teh melalui Node-Link: node pertama memberi jalur prefix `Donat` sebanyak 2, dan node kedua memberi jalur `Kopi Susu -> Croissant -> Donat` sebanyak 1. Proses yang sama dilakukan untuk `Americano`, `Donat`, dan `Croissant`."*
+  > *"Dari FP-Tree, kita mengekstrak jalur pendahulu secara bottom-up ke `results/conditional_pattern_base.csv`. Contohnya untuk suffix `Teh`, penelusuran dua node Teh menghasilkan dua prefix path: `Donat` dengan `Frequency = 2` dan `Kopi Susu -> Croissant -> Donat` dengan `Frequency = 1`."*
 
 ---
 
-### Tahap 7 – Menjelaskan Pembentukan Conditional FP-Tree
-- **File yang Dibuka:** `visualizations/conditional_fp_tree.png` (dan folder `results/conditional_trees/conditional_fp_trees_summary.csv`)
-- **Hal yang Ditunjukkan di Layar:** Keempat panel Conditional FP-Tree (`Teh`, `Americano`, `Donat`, `Croissant`). Soroti penyaringan pada `Teh` dan percabangan pada `Americano`.
+### Tahap 7 – Membuka Visualisasi dan Ringkasan di `results/conditional_trees/`
+- **File yang Dibuka:**
+  - **`results/conditional_trees/conditional_fp_trees_summary.csv`**
+  - **`results/conditional_trees/all_conditional_fp_trees.png`** (identik dengan `visualizations/conditional_fp_tree.png`)
+  - File spesifik per suffix di `results/conditional_trees/`: `conditional_tree_teh.png`, `conditional_tree_americano.png`, `conditional_tree_donat.png` (beserta `.json` / `.mmd` jika diperlukan)
+- **Yang Ditunjuk di Layar:** Penyaringan `Kopi Susu: 1, Croissant: 1` pada `Teh`, pohon 2 cabang pada `Americano` (`N1 -> N2` dan `N3`), serta pohon jalur tunggal pada `Donat` (`N1[Kopi Susu:5] -> N2[Croissant:4]`).
 - **Narasi Singkat:**
-  > *"Dari Conditional Pattern Base, kita bangun **Conditional FP-Tree** dengan menjumlahkan frekuensi item di prefix dan menyaring lagi dengan Minimum Support Count = 3. Ada dua kasus sangat menarik di sini: Pertama, pada suffix **Teh**, `Kopi Susu (1)` dan `Croissant (1)` gugur karena kurang dari 3, menyisakan `Donat: 3` yang melahirkan `{Donat, Teh}: 3`. Kedua, pada suffix **Americano**, baik `Kopi Susu (3)` maupun `Croissant (3)` sama-sama lolos, tetapi pohon bersyaratnya bercabang sehingga pasangan 2-item `{Kopi Susu, Americano}: 3` dan `{Croissant, Americano}: 3` lolos, sedangkan kombinasi 3-item `{Kopi Susu, Croissant, Americano}` hanya berfrekuensi 2 sehingga tidak lolos. Adapun dari pohon bersyarat **Donat**, lahir 3-itemset `{Kopi Susu, Croissant, Donat}` dengan frekuensi 4."*
+  > *"Seluruh hasil pembentukan Conditional FP-Tree tersimpan di folder `results/conditional_trees/`. Pada `conditional_fp_trees_summary.csv` dan `all_conditional_fp_trees.png`, terlihat pada suffix `Teh` item `Kopi Susu: 1` dan `Croissant: 1` tereliminasi sehingga menyisakan `Donat: 3`. Pada `conditional_tree_americano.png`, pohonnya bercabang dua sehingga melahirkan pasangan 2-item `{Kopi Susu, Americano}: 3` dan `{Croissant, Americano}: 3`, tetapi 3-itemset-nya gugur karena hanya berfrekuensi 2. Sedangkan `conditional_tree_donat.png` menghasilkan 3-itemset `{Kopi Susu, Croissant, Donat}: 4`."*
 
 ---
 
-### Tahap 8 – Menunjukkan Hasil Mining Frequent Itemset
-- **File yang Dibuka:** `results/frequent_itemsets.csv` dan `visualizations/frequent_itemsets.png`
-- **Hal yang Ditunjukkan di Layar:** Pengelompokan 12 Frequent Itemset menjadi 5 buah *1-itemset*, 6 buah *2-itemset*, dan 1 buah *3-itemset*.
+### Tahap 8 – Membuka `results/frequent_itemsets.csv` untuk Menunjukkan Hasil Mining
+- **File yang Dibuka:** **`results/frequent_itemsets.csv`** (didampingi `visualizations/frequent_itemsets.png`)
+- **Yang Ditunjuk di Layar:** Keempat kolom `Frequent Itemset,Frequency,Support,Kategori` yang memuat 12 baris (`5` baris `1-itemset`, `6` baris `2-itemset`, dan `1` baris `3-itemset`).
 - **Narasi Singkat:**
-  > *"Secara keseluruhan, algoritma menemukan **12 Frequent Itemset** yang memenuhi Minimum Support >= 25%: terdiri atas 5 buah 1-itemset, 6 buah 2-itemset dengan pasangan terpopuler `{Kopi Susu, Croissant}` sebesar 58,33% (7 dari 12 transaksi), serta 1 buah 3-itemset yaitu `{Kopi Susu, Croissant, Donat}` sebesar 33,33% (4 dari 12 transaksi)."*
+  > *"Hasil akhir penambangan tercatat di `results/frequent_itemsets.csv`, yaitu **12 Frequent Itemset** yang memenuhi Minimum Support >= 0.25: terdiri atas 5 buah `1-itemset`, 6 buah `2-itemset` dengan pasangan tertinggi `Kopi Susu, Croissant` (`Frequency = 7`, `Support = 0.5833`), serta 1 buah `3-itemset` yaitu `Kopi Susu, Croissant, Donat` (`Frequency = 4`, `Support = 0.3333`)."*
 
 ---
 
-### Tahap 9 – Menjelaskan Association Rules, Interpretasi Lift, dan Rekomendasi Bisnis
-- **File yang Dibuka:** `results/association_rules.csv` dan `visualizations/association_rules.png`
-- **Hal yang Ditunjukkan di Layar:** 18 kandidat aturan (8 `Lolos` Confidence >= 60%, 10 `Tidak Lolos`), perbandingan bar hijau (`Lift > 1`), oranye (`Lift = 1`), dan merah (`Lift < 1`) pada panel kanan grafik.
+### Tahap 9 – Membuka `results/association_rules.csv` untuk Menjelaskan Aturan Asosiasi
+- **File yang Dibuka:** **`results/association_rules.csv`** (didampingi `visualizations/association_rules.png`)
+- **Yang Ditunjuk di Layar:** Tujuh kolom `Antecedent,Consequent,Support,Confidence,Lift,Status,Interpretasi_Lift` — tunjukkan 8 baris teratas berstatus `Lolos` (`Confidence >= 0.60`) dan 10 baris berstatus `Tidak Lolos`, khususnya perbandingan `Teh -> Donat` (`Lift = 1.7143`), `Americano -> Kopi Susu` (`Lift = 1.0`), dan `Donat -> Kopi Susu` (`Confidence = 0.7143`, `Lift = 0.9524`).
 - **Narasi Singkat:**
-  > *"Dari Frequent Itemset berukuran minimal 2 item tersebut dibentuk 18 kandidat Association Rules, dan 8 aturan lolos Minimum Confidence 60%. Di sini terlihat mengapa kita wajib memakai **Lift**, bukan hanya Confidence: Aturan `{Teh} -> {Donat}` memiliki Confidence 100% dengan Lift tertinggi **1,7143** (asosiasi positif kuat), dan `{Croissant, Donat} -> {Kopi Susu}` memiliki Confidence 100% dengan Lift **1,3333**. Sebaliknya, perhatikan `{Donat} -> {Kopi Susu}`: meskipun Confidence-nya tinggi yaitu **71,43%** (lolos 60%), nilai Lift-nya **0,9524 (< 1)** atau asosiasi negatif, karena Kopi Susu secara umum memang sudah dibeli di 75% transaksi. Jadi rekomendasi bundling CoffeeMatch difokuskan pada 6 aturan yang lolos Confidence sekaligus memiliki Lift > 1, seperti paket `Kopi Susu + Croissant`, upselling `Teh -> Donat`, dan paket trio `Kopi Susu + Croissant + Donat`."*
+  > *"Di `results/association_rules.csv`, terdapat 18 kandidat aturan asosiasi dengan 8 aturan berstatus `Lolos` Minimum Confidence 60%. Enam aturan memiliki `Asosiasi Positif (Lift > 1)`—tertinggi `Teh -> Donat` dengan `Confidence = 1.0` dan `Lift = 1.7143`, diikuti `Croissant, Donat -> Kopi Susu` dengan `Lift = 1.3333`. Menariknya, `Americano -> Kopi Susu` bernilai `Lift = 1.0` (`Tidak Terdapat Asosiasi Khusus`), dan `Donat -> Kopi Susu` meskipun memiliki `Confidence = 0.7143` ternyata memiliki `Lift = 0.9524` (`Asosiasi Negatif`). Karena itu rekomendasi bundling CoffeeMatch hanya diambil dari aturan yang `Lolos` sekaligus `Lift > 1`."*
 
 ---
 
-### Tahap 10 – Menjalankan Program Python Secara Langsung
-- **File yang Dibuka:** `src/fp_tree.py` (sekilas memperlihatkan class `FPNode` & `FPTree`), `main.py`, lalu jalankan di Terminal:
+### Tahap 10 – Menjalankan `main.py` untuk Menunjukkan Implementasi Python
+- **File yang Dibuka:** `src/fp_tree.py`, `main.py`, lalu jalankan di Terminal:
   ```bash
   python3 main.py
   ```
-  *(Opsional: tunjukkan juga `notebooks/coffeematch_fpgrowth.ipynb` jika dosen ingin melihat tampilan interaktif per sel).*
-- **Hal yang Ditunjukkan di Layar:** Kode implementasi manual struktur pohon + eksekusi langsung `python3 main.py` dari Tahap 1 hingga Tahap 9 di terminal tanpa error.
+  *(Opsional: tunjukkan `notebooks/coffeematch_fpgrowth.ipynb` yang sudah terbuka untuk tampilan interaktif per sel).*
+- **Yang Ditunjuk di Layar:** Output terminal `[TAHAP 1]` s.d. `[TAHAP 9]` yang mengeksekusi baik implementasi `FP-Tree` manual maupun `mlxtend` dan memperbarui seluruh file di `results/`.
 - **Narasi Singkat:**
-  > *"Untuk implementasi Python, saya membuat dua versi sekaligus: implementasi struktur data `FPNode`, `HeaderTable`, dan *mining* rekursif secara manual di `src/fp_tree.py`, serta implementasi menggunakan library `mlxtend` di `src/fpgrowth_analysis.py` dan `src/association_rules.py`. Mari kita jalankan `python3 main.py` secara langsung—seluruh tahapan dari preprocessing, jejak pembentukan FP-Tree per transaksi, hingga pembuatan tabel dan visualisasi tereksekusi otomatis."*
+  > *"Sekarang saya jalankan `python3 main.py` secara langsung. Program ini menjalankan dua implementasi sekaligus—struktur data `FP-Tree` manual di `src/fp_tree.py` serta pustaka `mlxtend`—lalu menghasilkan kembali seluruh file CSV, JSON, Mermaid, dan visualisasi PNG."*
 
 ---
 
-### Tahap 11 – Menunjukkan Perhitungan Manual dan Validasi 100%
-- **File yang Dibuka:** `documentation/manual_calculation.md` dan `documentation/validation_report.md`
-- **Hal yang Ditunjukkan di Layar:** Rincian hitungan pecahan manual dan tabel perbandingan 1-lawan-1 antara hasil manual vs Python `FP-Tree` vs `mlxtend` yang seluruhnya bernilai selisih `0.0000` (`VALID 100%`).
+### Tahap 11 – Membuka `documentation/validation_report.md` & `results/validation_summary.json`
+- **File yang Dibuka:** **`results/validation_summary.json`**, **`documentation/validation_report.md`**, dan **`documentation/manual_calculation.md`**
+- **Yang Ditunjuk di Layar:** Kunci `"overall_valid": true` pada `results/validation_summary.json` serta tabel perbandingan 1-lawan-1 antara perhitungan manual dan `mlxtend`.
 - **Narasi Singkat:**
-  > *"Terakhir, sebagai bukti ketepatan perhitungan, di `documentation/manual_calculation.md` saya menjabarkan hitungan manual lengkap dengan pecahan asli, dan di `documentation/validation_report.md` seluruh frekuensi item, counter node FP-Tree, ke-12 Frequent Itemset, serta ke-18 Association Rules beserta Support, Confidence, dan Lift telah divalidasi silang dengan library `mlxtend` dan terbukti **100% konsisten tanpa selisih**. Sekian demonstrasi saya, terima kasih Bapak/Ibu, saya siap menerima pertanyaan."*
+  > *"Sebagai penutup, seluruh perhitungan manual saya jabarkan lengkap di `documentation/manual_calculation.md`, dan hasil validasi otomatisnya tersimpan di `results/validation_summary.json` serta `documentation/validation_report.md` dengan status `overall_valid: true`—membuktikan perhitungan manual, FP-Tree Python, dan library `mlxtend` 100% konsisten. Sekian penjelasan saya, terima kasih Bapak/Ibu Dosen."*

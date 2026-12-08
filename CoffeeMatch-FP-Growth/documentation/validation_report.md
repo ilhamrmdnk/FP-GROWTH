@@ -1,106 +1,112 @@
 # Laporan Validasi Hasil Analisis – Studi Kasus CoffeeMatch (FP-Growth)
 
-Dokumen ini melaporkan hasil validasi menyeluruh yang membandingkan **Perhitungan Manual** (`documentation/manual_calculation.md`), **Implementasi FP-Tree Manual di Python** (`src/fp_tree.py`), **Perhitungan Brute-Force Ground Truth**, serta **Implementasi Pustaka `mlxtend`** (`src/fpgrowth_analysis.py` dan `src/association_rules.py`).
+Dokumen ini menjabarkan hasil validasi menyeluruh yang merujuk langsung pada file hasil komputasi di folder `results/`—khususnya **`results/validation_summary.json`**, **`results/item_frequencies.csv`**, **`results/fp_tree_structure.json`**, **`results/conditional_trees/conditional_fp_trees_summary.csv`**, **`results/frequent_itemsets.csv`**, dan **`results/association_rules.csv`**—serta membandingkannya dengan perhitungan manual (`documentation/manual_calculation.md`) dan pustaka `mlxtend`.
 
-Seluruh pemeriksaan dijalankan pada dataset yang sama (`data/transactions.csv`, $N = 12$ transaksi) dengan parameter `Minimum Support = 25%` (`3` transaksi) dan `Minimum Confidence = 60%`. Data hasil validasi otomatis juga tersimpan di `results/validation_summary.json`.
-
----
-
-## Ringkasan Eksekutif Validasi
-
-| No | Aspek yang Divalidasi | Pembanding | Hasil Pemeriksaan | Status |
-|:---:|---|---|---|:---:|
-| 1 | Frekuensi kemunculan setiap item | Hitung Manual vs Pandas vs Header Table FP-Tree | 6/6 produk cocok eksak (`9, 8, 7, 4, 3, 2`) | **VALID 100%** |
-| 2 | Nilai Support setiap item | Rumus Manual ($c/12$) vs Python (`item_frequencies.csv`) | 6/6 nilai support cocok hingga 4 desimal | **VALID 100%** |
-| 3 | Struktur & Counter Node FP-Tree | Penelusuran 12 transaksi vs Node FP-Tree & Node-Link | Total counter anak `NULL` $= 9+1+2 = 12$; seluruh jumlah rantai node-link cocok | **VALID 100%** |
-| 4 | Daftar Frequent Itemset | Mining FP-Tree Manual vs `mlxtend.fpgrowth` vs Brute-Force | 12/12 frequent itemset cocok eksak (`0` terlewat, `0` berlebih) | **VALID 100%** |
-| 5 | Pembentukan Association Rules | Rumus Manual vs `mlxtend.association_rules` | 18/18 kandidat aturan & 8/8 aturan Lolos cocok eksak | **VALID 100%** |
-| 6 | Metrik Support, Confidence, dan Lift | Perhitungan Pecahan Manual vs Output `mlxtend` | Selisih = `0.0000` pada seluruh 18 aturan | **VALID 100%** |
+Seluruh pengujian menggunakan sumber dataset tunggal `data/transactions.csv` ($N = 12$ transaksi) dengan parameter `Minimum Support = 25%` (`3` transaksi) dan `Minimum Confidence = 60%`.
 
 ---
 
-## 1. Validasi Frekuensi Item dan Nilai Support (Manual vs Python vs Header Table)
+## Ringkasan Status Validasi (`results/validation_summary.json`)
 
-| Produk | Frekuensi Manual | Frekuensi Python (`item_frequencies.csv`) | Total Header Table FP-Tree | Jumlah Rantai *Node-Link* FP-Tree | Support Manual | Support Python | Status Validasi |
-|---|---:|---:|---:|---|---:|---:|:---:|
-| **Kopi Susu** | 9 | 9 | 9 | `N1(9)` $= 9$ | `0.7500` | `0.7500` | **COCOK** |
-| **Croissant** | 8 | 8 | 8 | `N2(7) + N5(1)` $= 8$ | `0.6667` | `0.6667` | **COCOK** |
-| **Donat** | 7 | 7 | 7 | `N3(4) + N7(2) + N11(1)` $= 7$ | `0.5833` | `0.5833` | **COCOK** |
-| **Americano** | 4 | 4 | 4 | `N4(2) + N6(1) + N10(1)` $= 4$ | `0.3333` | `0.3333` | **COCOK** |
-| **Teh** | 3 | 3 | 3 | `N8(2) + N9(1)` $= 3$ | `0.2500` | `0.2500` | **COCOK** |
-| **Roti Cokelat** | 2 | 2 | *(Dieliminasi $< 3$)* | *(Tidak masuk pohon)* | `0.1667` | `0.1667` | **COCOK** |
-
----
-
-## 2. Validasi Struktur FP-Tree Manual terhadap Transaksi Terurut
-
-Pemeriksaan integritas struktural pada `results/fp_tree_structure.json`:
-
-1. **Kelengkapan Transaksi pada Akar (`NULL`):**
-   - Cabang 1 (`N1: Kopi Susu`): `count = 9` (mewakili `T001, T002, T003, T005, T007, T008, T010, T011, T012`).
-   - Cabang 2 (`N5: Croissant`): `count = 1` (mewakili `T004`).
-   - Cabang 3 (`N7: Donat`): `count = 2` (mewakili `T006, T009`).
-   - **Total Counter Anak Langsung `NULL`:** $9 + 1 + 2 = \mathbf{12\text{ transaksi}}$ (seluruh 12 transaksi terwakili tanpa ada yang hilang atau terhitung ganda).
-
-2. **Konsistensi Invarian Anak-Induk (*Parent-Child Counter Invariant*):**
-   Pada setiap simpul di FP-Tree, jumlah *counter* seluruh simpul anak tidak pernah melebihi *counter* simpul induknya (selisihnya adalah transaksi yang berhenti tepat di simpul induk tersebut):
-   - Di bawah `N1 (Kopi Susu : 9)` $\rightarrow$ anak: `N2 (7) + N10 (1) + N11 (1) = 9` (0 transaksi berhenti di `N1`).
-   - Di bawah `N2 (Croissant : 7)` $\rightarrow$ anak: `N3 (4) + N4 (2) = 6` (selisih $7 - 6 = 1$ adalah transaksi `T005: [Kopi Susu, Croissant]` yang berhenti tepat di `N2`).
-   - Di bawah `N3 (Donat : 4)` $\rightarrow$ anak: `N9 (1)` (selisih $4 - 1 = 3$ adalah transaksi `T001, T003, T007` yang berhenti tepat di `N3`).
-   - Di bawah `N5 (Croissant : 1)` $\rightarrow$ anak: `N6 (1)` (cocok dengan `T004`).
-   - Di bawah `N7 (Donat : 2)` $\rightarrow$ anak: `N8 (2)` (cocok dengan `T006` dan `T009`).
+| Kunci JSON pada `results/validation_summary.json` | Nilai Aktual | Keterangan Validasi |
+|---|:---:|---|
+| `fpgrowth_validation.total_transactions_checked` | `12` | Seluruh 12 struk transaksi pada `preprocessed_transactions.csv` terproses lengkap. |
+| `fpgrowth_validation.all_item_frequencies_valid` | `true` | Frekuensi & Support pada `item_frequencies.csv` cocok dengan penghitungan langsung & Header Table. |
+| `fpgrowth_validation.tree_root_counter_sum` | `12` | Jumlah counter anak langsung `NULL` (`9 + 1 + 2 = 12`) sama dengan `expected_non_empty_transactions = 12`. |
+| `fpgrowth_validation.tree_structure_valid` | `true` | Struktur simpul `N0`–`N11` dan rantai `node_link` pada `fp_tree_structure.json` valid. |
+| `fpgrowth_validation.manual_frequent_itemsets_count` | `12` | Sama persis dengan `mlxtend_frequent_itemsets_count = 12` dan `ground_truth_frequent_itemsets_count = 12`. |
+| `fpgrowth_validation.missing_in_manual` / `extra_in_manual` | `[]` / `[]` | Tidak ada *frequent itemset* yang terlewat maupun berlebih. |
+| `fpgrowth_validation.all_frequent_itemsets_valid` | `true` | Seluruh 12 *frequent itemset* pada `frequent_itemsets.csv` identik dengan `mlxtend`. |
+| `association_rules_validation.total_manual_rules` | `18` | Sama persis dengan `total_mlxtend_rules = 18` pada `association_rules.csv`. |
+| `association_rules_validation.manual_passed_rules_count` | `8` | Sama persis dengan `mlxtend_passed_rules_count = 8` (`passed_count_valid = true`). |
+| `association_rules_validation.all_rule_metrics_valid` | `true` | Seluruh nilai `Support`, `Confidence`, dan `Lift` cocok dengan `mlxtend`. |
+| **`overall_valid`** | **`true`** | **Seluruh hasil manual, FP-Tree Python, dan `mlxtend` 100% konsisten.** |
 
 ---
 
-## 3. Validasi Frequent Itemset (FP-Tree Manual vs Library `mlxtend` vs Ground Truth)
+## 1. Validasi Frekuensi Item dan Nilai Support (`item_frequency_checks` & `results/item_frequencies.csv`)
 
-| No | Kategori | Frequent Itemset | Count Manual FP-Tree | Count `mlxtend` | Count Brute-Force | Support Manual | Support `mlxtend` | Selisih | Status |
-|:---:|:---:|---|---:|---:|---:|---:|---:|---:|:---:|
-| 1 | 1-itemset | `{Kopi Susu}` | 9 | 9 | 9 | `0.7500` | `0.7500` | `0.0000` | **VALID** |
-| 2 | 1-itemset | `{Croissant}` | 8 | 8 | 8 | `0.6667` | `0.6667` | `0.0000` | **VALID** |
-| 3 | 1-itemset | `{Donat}` | 7 | 7 | 7 | `0.5833` | `0.5833` | `0.0000` | **VALID** |
-| 4 | 1-itemset | `{Americano}` | 4 | 4 | 4 | `0.3333` | `0.3333` | `0.0000` | **VALID** |
-| 5 | 1-itemset | `{Teh}` | 3 | 3 | 3 | `0.2500` | `0.2500` | `0.0000` | **VALID** |
-| 6 | 2-itemset | `{Kopi Susu, Croissant}` | 7 | 7 | 7 | `0.5833` | `0.5833` | `0.0000` | **VALID** |
-| 7 | 2-itemset | `{Kopi Susu, Donat}` | 5 | 5 | 5 | `0.4167` | `0.4167` | `0.0000` | **VALID** |
-| 8 | 2-itemset | `{Croissant, Donat}` | 4 | 4 | 4 | `0.3333` | `0.3333` | `0.0000` | **VALID** |
-| 9 | 2-itemset | `{Kopi Susu, Americano}` | 3 | 3 | 3 | `0.2500` | `0.2500` | `0.0000` | **VALID** |
-| 10 | 2-itemset | `{Croissant, Americano}` | 3 | 3 | 3 | `0.2500` | `0.2500` | `0.0000` | **VALID** |
-| 11 | 2-itemset | `{Donat, Teh}` | 3 | 3 | 3 | `0.2500` | `0.2500` | `0.0000` | **VALID** |
-| 12 | 3-itemset | `{Kopi Susu, Croissant, Donat}` | 4 | 4 | 4 | `0.3333` | `0.3333` | `0.0000` | **VALID** |
+Tabel berikut sesuai persis dengan blok `fpgrowth_validation.item_frequency_checks` di `results/validation_summary.json` serta `results/item_frequencies.csv`:
 
-- **Frequent Itemset Terlewat (*False Negative*):** `0`
-- **Frequent Itemset Palsu (*False Positive*):** `0`
+| `item` | `table_frequency` (`item_frequencies.csv`) | `direct_frequency` (Hitung Manual) | `fp_tree_header_count` | `fp_tree_node_sum` (Rantai `node_link`) | `table_support` | `direct_support` | Status di `item_frequencies.csv` | `is_valid` |
+|---|---:|---:|:---:|---|---:|---:|---|:---:|
+| Kopi Susu | 9 | 9 | 9 | `9` (`N1:9`) | 0.75 | 0.75 | Lolos | `true` |
+| Croissant | 8 | 8 | 8 | `8` (`N2:7 + N5:1`) | 0.6667 | 0.6667 | Lolos | `true` |
+| Donat | 7 | 7 | 7 | `7` (`N3:4 + N7:2 + N11:1`) | 0.5833 | 0.5833 | Lolos | `true` |
+| Americano | 4 | 4 | 4 | `4` (`N4:2 + N6:1 + N10:1`) | 0.3333 | 0.3333 | Lolos | `true` |
+| Teh | 3 | 3 | 3 | `3` (`N8:2 + N9:1`) | 0.25 | 0.25 | Lolos | `true` |
+| Roti Cokelat | 2 | 2 | `null` | `null` *(Tidak masuk FP-Tree)* | 0.1667 | 0.1667 | Tidak Lolos | `true` |
 
 ---
 
-## 4. Validasi Association Rules: Support, Confidence, dan Lift (Manual vs `mlxtend`)
+## 2. Validasi Struktur FP-Tree dan Conditional FP-Tree (`results/fp_tree_structure.json` & `results/conditional_trees/`)
 
-Perbandingan seluruh 18 aturan antara perhitungan manual (`src/association_rules.py` & `documentation/manual_calculation.md`) terhadap `mlxtend.frequent_patterns.association_rules`:
+1. **Verifikasi Total Simpul & Akar (`results/fp_tree_structure.json`):**
+   - `total_nodes_including_root = 12` (`N0` sebagai `NULL` + `N1` s.d. `N11`).
+   - Tiga anak langsung `N0 (NULL)`: `N1 (Kopi Susu : 9)`, `N5 (Croissant : 1)`, dan `N7 (Donat : 2)` dengan total counter $9 + 1 + 2 = 12$ transaksi.
+2. **Verifikasi Invarian Counter Anak–Induk pada `results/fp_tree.png` dan `results/fp_tree.mmd`:**
+   - Anak `N1 (Kopi Susu : 9)` $\rightarrow$ `N2 (7) + N10 (1) + N11 (1) = 9` (0 transaksi berhenti di `N1`).
+   - Anak `N2 (Croissant : 7)` $\rightarrow$ `N3 (4) + N4 (2) = 6` (selisih `1` adalah `T005: Kopi Susu; Croissant`).
+   - Anak `N3 (Donat : 4)` $\rightarrow$ `N9 (1)` (selisih `3` adalah `T001`, `T003`, `T007: Kopi Susu; Croissant; Donat`).
+   - Anak `N5 (Croissant : 1)` $\rightarrow$ `N6 (1)` (`T004: Croissant; Americano`).
+   - Anak `N7 (Donat : 2)` $\rightarrow$ `N8 (2)` (`T006` dan `T009: Donat; Teh`).
+3. **Verifikasi Pohon Bersyarat (`results/conditional_trees/`):**
+   - `conditional_tree_teh.json`: `total_nodes_including_root = 2` (`N0 -> N1[Donat:3]`), mengeliminasi `Kopi Susu: 1` dan `Croissant: 1`.
+   - `conditional_tree_americano.json`: `total_nodes_including_root = 4` (`N0 -> N1[Kopi Susu:3] -> N2[Croissant:2]` dan `N0 -> N3[Croissant:1]`, `node_link: N2 -> N3`).
+   - `conditional_tree_donat.json`: `total_nodes_including_root = 3` (`N0 -> N1[Kopi Susu:5] -> N2[Croissant:4]`).
+   - `conditional_tree_croissant.json`: `total_nodes_including_root = 2` (`N0 -> N1[Kopi Susu:7]`).
+   - `conditional_tree_kopi_susu.json`: `total_nodes_including_root = 1` (`N0` saja, pohon bersyarat kosong).
 
-| No | Aturan Asosiasi ($A \rightarrow B$) | Support (Manual / MLxtend) | Confidence (Manual / MLxtend) | Lift (Manual / MLxtend) | Status ($\ge 0.60$) | Validasi |
-|:---:|---|:---:|:---:|:---:|:---:|:---:|
-| 1 | `{Teh} -> {Donat}` | `0.2500` / `0.2500` | `1.0000` / `1.0000` | `1.7143` / `1.7143` | Lolos | **COCOK** |
-| 2 | `{Croissant, Donat} -> {Kopi Susu}` | `0.3333` / `0.3333` | `1.0000` / `1.0000` | `1.3333` / `1.3333` | Lolos | **COCOK** |
-| 3 | `{Kopi Susu, Donat} -> {Croissant}` | `0.3333` / `0.3333` | `0.8000` / `0.8000` | `1.2000` / `1.2000` | Lolos | **COCOK** |
-| 4 | `{Croissant} -> {Kopi Susu}` | `0.5833` / `0.5833` | `0.8750` / `0.8750` | `1.1667` / `1.1667` | Lolos | **COCOK** |
-| 5 | `{Kopi Susu} -> {Croissant}` | `0.5833` / `0.5833` | `0.7778` / `0.7778` | `1.1667` / `1.1667` | Lolos | **COCOK** |
-| 6 | `{Americano} -> {Croissant}` | `0.2500` / `0.2500` | `0.7500` / `0.7500` | `1.1250` / `1.1250` | Lolos | **COCOK** |
-| 7 | `{Americano} -> {Kopi Susu}` | `0.2500` / `0.2500` | `0.7500` / `0.7500` | `1.0000` / `1.0000` | Lolos | **COCOK** |
-| 8 | `{Donat} -> {Kopi Susu}` | `0.4167` / `0.4167` | `0.7143` / `0.7143` | `0.9524` / `0.9524` | Lolos | **COCOK** |
-| 9 | `{Donat} -> {Croissant}` | `0.3333` / `0.3333` | `0.5714` / `0.5714` | `0.8571` / `0.8571` | Tidak Lolos | **COCOK** |
-| 10 | `{Donat} -> {Kopi Susu, Croissant}` | `0.3333` / `0.3333` | `0.5714` / `0.5714` | `0.9796` / `0.9796` | Tidak Lolos | **COCOK** |
-| 11 | `{Kopi Susu, Croissant} -> {Donat}` | `0.3333` / `0.3333` | `0.5714` / `0.5714` | `0.9796` / `0.9796` | Tidak Lolos | **COCOK** |
-| 12 | `{Kopi Susu} -> {Donat}` | `0.4167` / `0.4167` | `0.5556` / `0.5556` | `0.9524` / `0.9524` | Tidak Lolos | **COCOK** |
-| 13 | `{Croissant} -> {Donat}` | `0.3333` / `0.3333` | `0.5000` / `0.5000` | `0.8571` / `0.8571` | Tidak Lolos | **COCOK** |
-| 14 | `{Croissant} -> {Kopi Susu, Donat}` | `0.3333` / `0.3333` | `0.5000` / `0.5000` | `1.2000` / `1.2000` | Tidak Lolos | **COCOK** |
-| 15 | `{Kopi Susu} -> {Croissant, Donat}` | `0.3333` / `0.3333` | `0.4444` / `0.4444` | `1.3333` / `1.3333` | Tidak Lolos | **COCOK** |
-| 16 | `{Donat} -> {Teh}` | `0.2500` / `0.2500` | `0.4286` / `0.4286` | `1.7143` / `1.7143` | Tidak Lolos | **COCOK** |
-| 17 | `{Croissant} -> {Americano}` | `0.2500` / `0.2500` | `0.3750` / `0.3750` | `1.1250` / `1.1250` | Tidak Lolos | **COCOK** |
-| 18 | `{Kopi Susu} -> {Americano}` | `0.2500` / `0.2500` | `0.3333` / `0.3333` | `1.0000` / `1.0000` | Tidak Lolos | **COCOK** |
+---
+
+## 3. Validasi Frequent Itemset (`itemset_comparisons` pada `results/validation_summary.json` & `results/frequent_itemsets.csv`)
+
+Pada `results/validation_summary.json`, kunci `itemset` diurutkan secara alfabetis per ukuran $k$, sedangkan pada `results/frequent_itemsets.csv` nama item di dalam `Frequent Itemset` diurutkan berdasarkan urutan frekuensi global (`Kopi Susu > Croissant > Donat > Americano > Teh`). Keduanya merepresentasikan **12 himpunan yang identik**:
+
+| No | `itemset` pada `validation_summary.json` | Nama pada `results/frequent_itemsets.csv` (`Kategori`) | `ground_truth_count` | `manual_fptree_count` | `mlxtend_count` | `manual_support` | `mlxtend_support` | `is_valid` |
+|:---:|---|---|---:|---:|---:|---:|---:|:---:|
+| 1 | `["Americano"]` | `Americano` (`1-itemset`) | 4 | 4 | 4 | 0.3333 | 0.3333 | `true` |
+| 2 | `["Croissant"]` | `Croissant` (`1-itemset`) | 8 | 8 | 8 | 0.6667 | 0.6667 | `true` |
+| 3 | `["Donat"]` | `Donat` (`1-itemset`) | 7 | 7 | 7 | 0.5833 | 0.5833 | `true` |
+| 4 | `["Kopi Susu"]` | `Kopi Susu` (`1-itemset`) | 9 | 9 | 9 | 0.75 | 0.75 | `true` |
+| 5 | `["Teh"]` | `Teh` (`1-itemset`) | 3 | 3 | 3 | 0.25 | 0.25 | `true` |
+| 6 | `["Americano", "Croissant"]` | `Croissant, Americano` (`2-itemset`) | 3 | 3 | 3 | 0.25 | 0.25 | `true` |
+| 7 | `["Americano", "Kopi Susu"]` | `Kopi Susu, Americano` (`2-itemset`) | 3 | 3 | 3 | 0.25 | 0.25 | `true` |
+| 8 | `["Croissant", "Donat"]` | `Croissant, Donat` (`2-itemset`) | 4 | 4 | 4 | 0.3333 | 0.3333 | `true` |
+| 9 | `["Croissant", "Kopi Susu"]` | `Kopi Susu, Croissant` (`2-itemset`) | 7 | 7 | 7 | 0.5833 | 0.5833 | `true` |
+| 10 | `["Donat", "Kopi Susu"]` | `Kopi Susu, Donat` (`2-itemset`) | 5 | 5 | 5 | 0.4167 | 0.4167 | `true` |
+| 11 | `["Donat", "Teh"]` | `Donat, Teh` (`2-itemset`) | 3 | 3 | 3 | 0.25 | 0.25 | `true` |
+| 12 | `["Croissant", "Donat", "Kopi Susu"]` | `Kopi Susu, Croissant, Donat` (`3-itemset`) | 4 | 4 | 4 | 0.3333 | 0.3333 | `true` |
+
+---
+
+## 4. Validasi Association Rules (`rule_comparisons` pada `results/validation_summary.json` & `results/association_rules.csv`)
+
+Tabel berikut sesuai persis dalam urutan baris maupun nilai numerik dengan `association_rules_validation.rule_comparisons` pada `results/validation_summary.json` dan `results/association_rules.csv`:
+
+| No | `rule` | `status` | `manual_support` | `mlxtend_support` | `manual_confidence` | `mlxtend_confidence` | `manual_lift` | `mlxtend_lift` | `is_valid` |
+|:---:|---|---|---:|---:|---:|---:|---:|---:|:---:|
+| 1 | `{Teh} -> {Donat}` | Lolos | 0.25 | 0.25 | 1.0 | 1.0 | 1.7143 | 1.7143 | `true` |
+| 2 | `{Croissant, Donat} -> {Kopi Susu}` | Lolos | 0.3333 | 0.3333 | 1.0 | 1.0 | 1.3333 | 1.3333 | `true` |
+| 3 | `{Kopi Susu, Donat} -> {Croissant}` | Lolos | 0.3333 | 0.3333 | 0.8 | 0.8 | 1.2 | 1.2 | `true` |
+| 4 | `{Croissant} -> {Kopi Susu}` | Lolos | 0.5833 | 0.5833 | 0.875 | 0.875 | 1.1667 | 1.1667 | `true` |
+| 5 | `{Kopi Susu} -> {Croissant}` | Lolos | 0.5833 | 0.5833 | 0.7778 | 0.7778 | 1.1667 | 1.1667 | `true` |
+| 6 | `{Americano} -> {Croissant}` | Lolos | 0.25 | 0.25 | 0.75 | 0.75 | 1.125 | 1.125 | `true` |
+| 7 | `{Americano} -> {Kopi Susu}` | Lolos | 0.25 | 0.25 | 0.75 | 0.75 | 1.0 | 1.0 | `true` |
+| 8 | `{Donat} -> {Kopi Susu}` | Lolos | 0.4167 | 0.4167 | 0.7143 | 0.7143 | 0.9524 | 0.9524 | `true` |
+| 9 | `{Donat} -> {Croissant}` | Tidak Lolos | 0.3333 | 0.3333 | 0.5714 | 0.5714 | 0.8571 | 0.8571 | `true` |
+| 10 | `{Donat} -> {Kopi Susu, Croissant}` | Tidak Lolos | 0.3333 | 0.3333 | 0.5714 | 0.5714 | 0.9796 | 0.9796 | `true` |
+| 11 | `{Kopi Susu, Croissant} -> {Donat}` | Tidak Lolos | 0.3333 | 0.3333 | 0.5714 | 0.5714 | 0.9796 | 0.9796 | `true` |
+| 12 | `{Kopi Susu} -> {Donat}` | Tidak Lolos | 0.4167 | 0.4167 | 0.5556 | 0.5556 | 0.9524 | 0.9524 | `true` |
+| 13 | `{Croissant} -> {Donat}` | Tidak Lolos | 0.3333 | 0.3333 | 0.5 | 0.5 | 0.8571 | 0.8571 | `true` |
+| 14 | `{Croissant} -> {Kopi Susu, Donat}` | Tidak Lolos | 0.3333 | 0.3333 | 0.5 | 0.5 | 1.2 | 1.2 | `true` |
+| 15 | `{Kopi Susu} -> {Croissant, Donat}` | Tidak Lolos | 0.3333 | 0.3333 | 0.4444 | 0.4444 | 1.3333 | 1.3333 | `true` |
+| 16 | `{Donat} -> {Teh}` | Tidak Lolos | 0.25 | 0.25 | 0.4286 | 0.4286 | 1.7143 | 1.7143 | `true` |
+| 17 | `{Croissant} -> {Americano}` | Tidak Lolos | 0.25 | 0.25 | 0.375 | 0.375 | 1.125 | 1.125 | `true` |
+| 18 | `{Kopi Susu} -> {Americano}` | Tidak Lolos | 0.25 | 0.25 | 0.3333 | 0.3333 | 1.0 | 1.0 | `true` |
 
 ---
 
 ## 5. Kesimpulan Validasi
 
-Tidak ditemukan perbedaan sedikit pun antara perhitungan manual di atas kertas, algoritma *FP-Tree* rekursif yang ditulis dari nol di Python, maupun fungsi referensi dari pustaka `mlxtend`. Seluruh file CSV, JSON, Mermaid, visualisasi PNG, dan notebook menggunakan sumber data tunggal `data/transactions.csv` secara konsisten.
+Seluruh file keluaran pada folder `results/` telah terverifikasi **100% akurat dan selaras** dengan perhitungan manual maupun pustaka `mlxtend` tanpa satu pun perbedaan frekuensi, struktur simpul pohon, himpunan *frequent itemset*, maupun metrik *Association Rules*.

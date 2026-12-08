@@ -1,135 +1,120 @@
 # Perhitungan Manual Algoritma FP-Growth – Studi Kasus CoffeeMatch
 
-Dokumen ini menyajikan perhitungan manual langkah demi langkah (*step-by-step*) algoritma **FP-Growth** pada dataset simulasi **CoffeeMatch** (12 transaksi, 6 produk). Seluruh angka dihitung secara eksak dan **100% identik** dengan hasil keluaran program Python (`main.py` maupun pustaka `mlxtend`).
+Dokumen ini menyajikan perhitungan manual langkah demi langkah (*step-by-step*) algoritma **FP-Growth** pada dataset simulasi **CoffeeMatch** (12 transaksi, 6 produk). Seluruh langkah, nama kolom, struktur simpul (`N0` s.d. `N11`), pohon bersyarat, dan nilai numerik pada dokumen ini **disesuaikan 100% persis** dengan seluruh file keluaran di dalam folder `results/`.
 
 ---
 
-## 0. Parameter Analisis dan Dataset Awal
+## 0. Parameter Analisis, Dataset Awal, dan Hasil Preprocessing
 
 ### Parameter Konfigurasi (`config/config.json`)
 - **Total Transaksi ($N$):** $12$ transaksi
-- **Minimum Support ($\text{min\_sup}$):** $25\% = 0{,}25$
-- **Minimum Support Count:**
+- **Minimum Support (`min_support`):** $0{,}25$ ($25\%$)
+- **Minimum Support Count (`min_support_count`):**
   $$\text{Minimum Support Count} = \lceil 0{,}25 \times 12 \rceil = 3 \text{ transaksi}$$
-- **Minimum Confidence ($\text{min\_conf}$):** $60\% = 0{,}60$
+- **Minimum Confidence (`min_confidence`):** $0{,}60$ ($60\%$)
+- **Presisi Pembulatan (`decimal_precision`):** Maksimal $4$ angka di belakang koma (pada penyimpanan CSV/JSON melalui Pandas/Python, angka nol di ujung desimal seperti `0.7500` ditulis ringkas sebagai `0.75`, `1.0000` sebagai `1.0`, `0.8000` sebagai `0.8`, dst.).
 
-### Dataset Transaksi Awal (`data/transactions.csv`)
+### Dataset Mentah (`data/transactions.csv`) dan Representasi Biner (`results/preprocessed_transactions.csv`)
 
-| Transaction_ID | Items (Urutan Pencatatan Kasir) |
-|:---:|---|
-| `T001` | Kopi Susu; Croissant; Donat |
-| `T002` | Croissant; Kopi Susu; Americano |
-| `T003` | Donat; Kopi Susu; Croissant; Roti Cokelat |
-| `T004` | Americano; Croissant |
-| `T005` | Kopi Susu; Croissant |
-| `T006` | Teh; Donat |
-| `T007` | Croissant; Kopi Susu; Donat |
-| `T008` | Americano; Kopi Susu; Croissant |
-| `T009` | Teh; Donat; Roti Cokelat |
-| `T010` | Kopi Susu; Croissant; Donat; Teh |
-| `T011` | Americano; Kopi Susu |
-| `T012` | Donat; Kopi Susu |
+Setelah pemisahan delimiter `;` dan normalisasi nama produk, ke-12 transaksi direpresentasikan ke dalam tabel `results/preprocessed_transactions.csv`:
+
+| Transaction_ID | Raw_Items | Normalized_Items | Item_Count | Kopi Susu | Americano | Teh | Croissant | Donat | Roti Cokelat |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| T001 | Kopi Susu; Croissant; Donat | Kopi Susu; Croissant; Donat | 3 | 1 | 0 | 0 | 1 | 1 | 0 |
+| T002 | Croissant; Kopi Susu; Americano | Croissant; Kopi Susu; Americano | 3 | 1 | 1 | 0 | 1 | 0 | 0 |
+| T003 | Donat; Kopi Susu; Croissant; Roti Cokelat | Donat; Kopi Susu; Croissant; Roti Cokelat | 4 | 1 | 0 | 0 | 1 | 1 | 1 |
+| T004 | Americano; Croissant | Americano; Croissant | 2 | 0 | 1 | 0 | 1 | 0 | 0 |
+| T005 | Kopi Susu; Croissant | Kopi Susu; Croissant | 2 | 1 | 0 | 0 | 1 | 0 | 0 |
+| T006 | Teh; Donat | Teh; Donat | 2 | 0 | 0 | 1 | 0 | 1 | 0 |
+| T007 | Croissant; Kopi Susu; Donat | Croissant; Kopi Susu; Donat | 3 | 1 | 0 | 0 | 1 | 1 | 0 |
+| T008 | Americano; Kopi Susu; Croissant | Americano; Kopi Susu; Croissant | 3 | 1 | 1 | 0 | 1 | 0 | 0 |
+| T009 | Teh; Donat; Roti Cokelat | Teh; Donat; Roti Cokelat | 3 | 0 | 0 | 1 | 0 | 1 | 1 |
+| T010 | Kopi Susu; Croissant; Donat; Teh | Kopi Susu; Croissant; Donat; Teh | 4 | 1 | 0 | 1 | 1 | 1 | 0 |
+| T011 | Americano; Kopi Susu | Americano; Kopi Susu | 2 | 1 | 1 | 0 | 0 | 0 | 0 |
+| T012 | Donat; Kopi Susu | Donat; Kopi Susu | 2 | 1 | 0 | 0 | 0 | 1 | 0 |
 
 ---
 
 ## 1. Perhitungan Frekuensi Item (Pemindaian Database ke-1)
 
-Berbeda dengan algoritma Apriori yang memindai database berulang kali pada setiap ukuran $k$-itemset, **FP-Growth hanya melakukan 2 kali pemindaian (*scan*) dataset**. Pada **pemindaian pertama**, kita menghitung berapa transaksi yang memuat masing-masing produk:
+Dengan menjumlahkan setiap kolom produk pada tabel biner di atas, kita memperoleh frekuensi kemunculan tiap produk:
 
-1. **Kopi Susu (`P1`)**
-   - Muncul pada: `T001, T002, T003, T005, T007, T008, T010, T011, T012`
-   - $\text{Count}(\text{Kopi Susu}) = \mathbf{9}$
-2. **Croissant (`P4`)**
-   - Muncul pada: `T001, T002, T003, T004, T005, T007, T008, T010`
-   - $\text{Count}(\text{Croissant}) = \mathbf{8}$
-3. **Donat (`P5`)**
-   - Muncul pada: `T001, T003, T006, T007, T009, T010, T012`
-   - $\text{Count}(\text{Donat}) = \mathbf{7}$
-4. **Americano (`P2`)**
-   - Muncul pada: `T002, T004, T008, T011`
-   - $\text{Count}(\text{Americano}) = \mathbf{4}$
-5. **Teh (`P3`)**
-   - Muncul pada: `T006, T009, T010`
-   - $\text{Count}(\text{Teh}) = \mathbf{3}$
-6. **Roti Cokelat (`P6`)**
-   - Muncul pada: `T003, T009`
-   - $\text{Count}(\text{Roti Cokelat}) = \mathbf{2}$
+1. **Kopi Susu (`P1`):** muncul pada `T001, T002, T003, T005, T007, T008, T010, T011, T012` $\implies \text{Frekuensi} = \mathbf{9}$
+2. **Croissant (`P4`):** muncul pada `T001, T002, T003, T004, T005, T007, T008, T010` $\implies \text{Frekuensi} = \mathbf{8}$
+3. **Donat (`P5`):** muncul pada `T001, T003, T006, T007, T009, T010, T012` $\implies \text{Frekuensi} = \mathbf{7}$
+4. **Americano (`P2`):** muncul pada `T002, T004, T008, T011` $\implies \text{Frekuensi} = \mathbf{4}$
+5. **Teh (`P3`):** muncul pada `T006, T009, T010` $\implies \text{Frekuensi} = \mathbf{3}$
+6. **Roti Cokelat (`P6`):** muncul pada `T003, T009` $\implies \text{Frekuensi} = \mathbf{2}$
 
 ---
 
-## 2. Perhitungan Nilai Support Masing-Masing Produk
+## 2. Perhitungan Nilai Support Setiap Produk
 
-Rumus nilai *Support* sebuah item $X$:
+Menggunakan rumus $\text{Support}(X) = \dfrac{\text{Frekuensi}(X)}{N}$ dengan $N = 12$:
 
-$$\text{Support}(X) = \frac{\text{Count}(X)}{N}$$
-
-Dengan $N = 12$ transaksi:
-
-- $\text{Support}(\text{Kopi Susu}) = \dfrac{9}{12} = \mathbf{0{,}7500} \;(75{,}00\%)$
-- $\text{Support}(\text{Croissant}) = \dfrac{8}{12} = \mathbf{0{,}6667} \;(66{,}67\%)$
-- $\text{Support}(\text{Donat}) = \dfrac{7}{12} = \mathbf{0{,}5833} \;(58{,}33\%)$
-- $\text{Support}(\text{Americano}) = \dfrac{4}{12} = \mathbf{0{,}3333} \;(33{,}33\%)$
-- $\text{Support}(\text{Teh}) = \dfrac{3}{12} = \mathbf{0{,}2500} \;(25{,}00\%)$
-- $\text{Support}(\text{Roti Cokelat}) = \dfrac{2}{12} = \mathbf{0{,}1667} \;(16{,}67\%)$
+- $\text{Support}(\text{Kopi Susu}) = \dfrac{9}{12} = \mathbf{0.75}$ ($75\%$)
+- $\text{Support}(\text{Croissant}) = \dfrac{8}{12} = 0.6666\dots \approx \mathbf{0.6667}$ ($66{,}67\%$)
+- $\text{Support}(\text{Donat}) = \dfrac{7}{12} = 0.5833\dots \approx \mathbf{0.5833}$ ($58{,}33\%$)
+- $\text{Support}(\text{Americano}) = \dfrac{4}{12} = 0.3333\dots \approx \mathbf{0.3333}$ ($33{,}33\%$)
+- $\text{Support}(\text{Teh}) = \dfrac{3}{12} = \mathbf{0.25}$ ($25\%$)
+- $\text{Support}(\text{Roti Cokelat}) = \dfrac{2}{12} = 0.1666\dots \approx \mathbf{0.1667}$ ($16{,}67\%$)
 
 ---
 
-## 3. Penentuan Frequent Item (Penyaringan Minimum Support)
+## 3. Penentuan Frequent Item (`results/item_frequencies.csv`)
 
-Suatu produk dinyatakan **Frequent (Lolos)** apabila memenuhi $\text{Frekuensi} \ge 3$ (atau $\text{Support} \ge 0{,}2500$):
+Produk dinyatakan **`Lolos`** apabila $\text{Frekuensi} \ge 3$ ($\text{Support} \ge 0.25$), dan **`Tidak Lolos`** apabila $\text{Frekuensi} < 3$. Hasilnya sama persis dengan **`results/item_frequencies.csv`**:
 
-| Item | Frekuensi | Pecahan Support | Support (Desimal) | Support (%) | Status ($\ge 3$?) |
-|---|---:|:---:|---:|---:|---|
-| **Kopi Susu** | 9 | $9/12$ | `0.7500` | 75,00% | **Lolos** |
-| **Croissant** | 8 | $8/12$ | `0.6667` | 66,67% | **Lolos** |
-| **Donat** | 7 | $7/12$ | `0.5833` | 58,33% | **Lolos** |
-| **Americano** | 4 | $4/12$ | `0.3333` | 33,33% | **Lolos** |
-| **Teh** | 3 | $3/12$ | `0.2500` | 25,00% | **Lolos** |
-| **Roti Cokelat** | 2 | $2/12$ | `0.1667` | 16,67% | **Tidak Lolos** *(Dieliminasi)* |
+| Item | Frekuensi | Support | Status |
+|---|---:|---:|---|
+| Kopi Susu | 9 | 0.75 | Lolos |
+| Croissant | 8 | 0.6667 | Lolos |
+| Donat | 7 | 0.5833 | Lolos |
+| Americano | 4 | 0.3333 | Lolos |
+| Teh | 3 | 0.25 | Lolos |
+| Roti Cokelat | 2 | 0.1667 | Tidak Lolos |
 
-### Daftar Urutan Prioritas Global (*F-List / L-Order*)
-Berdasarkan sifat *anti-monotone* (*downward closure property*), karena **Roti Cokelat** hanya muncul 2 kali ($< 3$), kombinasi apa pun yang memuat `Roti Cokelat` pasti memiliki frekuensi $\le 2$, sehingga tidak mungkin menjadi *frequent itemset*. Oleh sebab itu, `Roti Cokelat` dibuang sebelum membangun *FP-Tree*.
-
-Lima item yang lolos diurutkan dari frekuensi tertinggi ke terendah:
-
-$$\mathbf{\text{Kopi Susu (9)} > \text{Croissant (8)} > \text{Donat (7)} > \text{Americano (4)} > \text{Teh (3)}}$$
+- **`Roti Cokelat` (`Frekuensi = 2 < 3`)** tidak lolos *Minimum Support* sehingga dieliminasi.
+- Urutan prioritas global (*L-Order*) dari frekuensi tertinggi ke terendah:
+  $$\mathbf{\text{Kopi Susu (9)} > \text{Croissant (8)} > \text{Donat (7)} > \text{Americano (4)} > \text{Teh (3)}}$$
 
 ---
 
-## 4. Pengurutan Transaksi Berdasarkan Frekuensi Global
+## 4. Pengurutan Transaksi (`results/sorted_transactions.csv`)
 
-Setiap transaksi dibersihkan dari item yang tidak lolos (`Roti Cokelat`), lalu item yang tersisa diurutkan mengikuti urutan `Kopi Susu > Croissant > Donat > Americano > Teh`:
+Setiap transaksi dibersihkan dari `Roti Cokelat` dan diurutkan mengikuti urutan frekuensi global di atas. Hasilnya sama persis dengan **`results/sorted_transactions.csv`**:
 
-| ID | Sebelum Pengurutan | Item Dieliminasi | Sesudah Pengurutan (Masuk ke FP-Tree) |
-|:---:|---|---|---|
-| `T001` | Kopi Susu; Croissant; Donat | - | **Kopi Susu; Croissant; Donat** |
-| `T002` | Croissant; Kopi Susu; Americano | - | **Kopi Susu; Croissant; Americano** |
-| `T003` | Donat; Kopi Susu; Croissant; Roti Cokelat | Roti Cokelat | **Kopi Susu; Croissant; Donat** |
-| `T004` | Americano; Croissant | - | **Croissant; Americano** |
-| `T005` | Kopi Susu; Croissant | - | **Kopi Susu; Croissant** |
-| `T006` | Teh; Donat | - | **Donat; Teh** |
-| `T007` | Croissant; Kopi Susu; Donat | - | **Kopi Susu; Croissant; Donat** |
-| `T008` | Americano; Kopi Susu; Croissant | - | **Kopi Susu; Croissant; Americano** |
-| `T009` | Teh; Donat; Roti Cokelat | Roti Cokelat | **Donat; Teh** |
-| `T010` | Kopi Susu; Croissant; Donat; Teh | - | **Kopi Susu; Croissant; Donat; Teh** |
-| `T011` | Americano; Kopi Susu | - | **Kopi Susu; Americano** |
-| `T012` | Donat; Kopi Susu | - | **Kopi Susu; Donat** |
-
-> **Mengapa harus diurutkan?** Agar item yang paling sering muncul (`Kopi Susu`, `Croissant`) selalu berada dekat akar (`NULL`). Dengan demikian, transaksi yang memiliki item awal serupa akan **berbagi jalur prefix (*shared prefix*) yang sama**, sehingga struktur *FP-Tree* menjadi padat dan hemat memori.
+| Transaction_ID | Sebelum_Pengurutan | Item_Dieliminasi | Sesudah_Pengurutan |
+|---|---|---|---|
+| T001 | Kopi Susu; Croissant; Donat | - | Kopi Susu; Croissant; Donat |
+| T002 | Croissant; Kopi Susu; Americano | - | Kopi Susu; Croissant; Americano |
+| T003 | Donat; Kopi Susu; Croissant; Roti Cokelat | Roti Cokelat | Kopi Susu; Croissant; Donat |
+| T004 | Americano; Croissant | - | Croissant; Americano |
+| T005 | Kopi Susu; Croissant | - | Kopi Susu; Croissant |
+| T006 | Teh; Donat | - | Donat; Teh |
+| T007 | Croissant; Kopi Susu; Donat | - | Kopi Susu; Croissant; Donat |
+| T008 | Americano; Kopi Susu; Croissant | - | Kopi Susu; Croissant; Americano |
+| T009 | Teh; Donat; Roti Cokelat | Roti Cokelat | Donat; Teh |
+| T010 | Kopi Susu; Croissant; Donat; Teh | - | Kopi Susu; Croissant; Donat; Teh |
+| T011 | Americano; Kopi Susu | - | Kopi Susu; Americano |
+| T012 | Donat; Kopi Susu | - | Kopi Susu; Donat |
 
 ---
 
-## 5. Proses Konstruksi FP-Tree Secara Bertahap (Pemindaian Database ke-2)
+## 5. Proses Konstruksi FP-Tree Secara Bertahap (`results/fp_tree_structure.json`)
 
-Kita memulai dari simpul akar **`NULL (Root)`** kemudian memasukkan `T001` sampai `T012` satu per satu. Setiap kali jalur dari `NULL` melewati *node* yang sama, *counter* ditambah $+1$; jika jalur bercabang, dibuat *node* baru dengan *counter* $= 1$ dan disambungkan ke **Header Table (`node-link`)**.
+Berikut seluruh **13 tahapan (`step 0` s.d. `step 12`)** yang sesuai 100% dengan rekaman `construction_steps` di dalam **`results/fp_tree_structure.json`**, **`results/fp_tree.mmd`**, dan **`results/fp_tree.png`**:
 
-### Langkah 0: Inisialisasi Root
+### Step 0 (`INIT`): Inisialisasi Root
+- Aksi: Inisialisasi simpul akar `Root (NULL)` [`N0`] dengan `counter = 0`.
 ```text
 NULL (Root)
 ```
 
-### Langkah 1 – Memasukkan `T001`: `[Kopi Susu, Croissant, Donat]`
-Belum ada cabang di bawah `NULL`. Dibuat 3 *node* baru berurutan: `N1 (Kopi Susu: 1) -> N2 (Croissant: 1) -> N3 (Donat: 1)`.
+### Step 1 (`T001`): `['Kopi Susu', 'Croissant', 'Donat']`
+- Buat node baru `'Kopi Susu'` (`N1`) di bawah `NULL` dengan `counter = 1` dan hubungkan ke Header Table.
+- Buat node baru `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)` dengan `counter = 1` dan hubungkan ke Header Table.
+- Buat node baru `'Donat'` (`N3`) di bawah `Croissant (N2)` dengan `counter = 1` dan hubungkan ke Header Table.
 ```text
 NULL (Root)
 └── Kopi Susu : 1 [N1]
@@ -137,9 +122,10 @@ NULL (Root)
         └── Donat : 1 [N3]
 ```
 
-### Langkah 2 – Memasukkan `T002`: `[Kopi Susu, Croissant, Americano]`
-- Berbagi prefix `Kopi Susu [N1]` ($1 \rightarrow 2$) dan `Croissant [N2]` ($1 \rightarrow 2$).
-- Di bawah `Croissant [N2]`, belum ada `Americano` -> buat cabang baru `N4 (Americano: 1)`.
+### Step 2 (`T002`): `['Kopi Susu', 'Croissant', 'Americano']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `1 -> 2`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `1 -> 2`.
+- Buat node baru `'Americano'` (`N4`) di bawah `Croissant (N2)` dengan `counter = 1` dan hubungkan ke Header Table.
 ```text
 NULL (Root)
 └── Kopi Susu : 2 [N1]
@@ -148,8 +134,10 @@ NULL (Root)
         └── Americano : 1 [N4]
 ```
 
-### Langkah 3 – Memasukkan `T003`: `[Kopi Susu, Croissant, Donat]`
-- Seluruh jalur sudah ada! Counter naik pada `N1 (Kopi Susu: 2 -> 3)`, `N2 (Croissant: 2 -> 3)`, dan `N3 (Donat: 1 -> 2)`.
+### Step 3 (`T003`): `['Kopi Susu', 'Croissant', 'Donat']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `2 -> 3`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `2 -> 3`.
+- Gabung prefix pada node `'Donat'` (`N3`) di bawah `Croissant (N2)`: counter naik `1 -> 2`.
 ```text
 NULL (Root)
 └── Kopi Susu : 3 [N1]
@@ -158,10 +146,9 @@ NULL (Root)
         └── Americano : 1 [N4]
 ```
 
-### Langkah 4 – Memasukkan `T004`: `[Croissant, Americano]`
-- Item pertama adalah `Croissant` (tidak diawali `Kopi Susu`), sehingga **tidak bisa** digabung ke `N1`.
-- Buat cabang baru langsung di bawah `NULL`: `N5 (Croissant: 1) -> N6 (Americano: 1)`.
-- Sambungkan *node-link* Header Table: `Croissant: N2 -> N5` dan `Americano: N4 -> N6`.
+### Step 4 (`T004`): `['Croissant', 'Americano']`
+- Buat node baru `'Croissant'` (`N5`) di bawah `NULL` dengan `counter = 1` dan hubungkan ke Header Table (`N2 -> N5`).
+- Buat node baru `'Americano'` (`N6`) di bawah `Croissant (N5)` dengan `counter = 1` dan hubungkan ke Header Table (`N4 -> N6`).
 ```text
 NULL (Root)
 ├── Kopi Susu : 3 [N1]
@@ -172,35 +159,119 @@ NULL (Root)
     └── Americano : 1 [N6]
 ```
 
-### Langkah 5 – Memasukkan `T005`: `[Kopi Susu, Croissant]`
-- Berbagi prefix penuh dengan `N1 -> N2`: `Kopi Susu [N1]` ($3 \rightarrow 4$), `Croissant [N2]` ($3 \rightarrow 4$).
+### Step 5 (`T005`): `['Kopi Susu', 'Croissant']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `3 -> 4`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `3 -> 4`.
+```text
+NULL (Root)
+├── Kopi Susu : 4 [N1]
+│   └── Croissant : 4 [N2]
+│       ├── Donat : 2 [N3]
+│       └── Americano : 1 [N4]
+└── Croissant : 1 [N5]
+    └── Americano : 1 [N6]
+```
 
-### Langkah 6 – Memasukkan `T006`: `[Donat, Teh]`
-- Diawali `Donat` langsung dari `NULL` -> buat cabang baru ke-3 di bawah `NULL`: `N7 (Donat: 1) -> N8 (Teh: 1)`.
-- Sambungkan *node-link* Header Table: `Donat: N3 -> N7` dan `Teh: N8`.
+### Step 6 (`T006`): `['Donat', 'Teh']`
+- Buat node baru `'Donat'` (`N7`) di bawah `NULL` dengan `counter = 1` dan hubungkan ke Header Table (`N3 -> N7`).
+- Buat node baru `'Teh'` (`N8`) di bawah `Donat (N7)` dengan `counter = 1` dan hubungkan ke Header Table (`N8`).
+```text
+NULL (Root)
+├── Kopi Susu : 4 [N1]
+│   └── Croissant : 4 [N2]
+│       ├── Donat : 2 [N3]
+│       └── Americano : 1 [N4]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 1 [N7]
+    └── Teh : 1 [N8]
+```
 
-### Langkah 7 – Memasukkan `T007`: `[Kopi Susu, Croissant, Donat]`
-- Berbagi prefix penuh `N1 -> N2 -> N3`: `Kopi Susu [N1]` ($4 \rightarrow 5$), `Croissant [N2]` ($4 \rightarrow 5$), `Donat [N3]` ($2 \rightarrow 3$).
+### Step 7 (`T007`): `['Kopi Susu', 'Croissant', 'Donat']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `4 -> 5`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `4 -> 5`.
+- Gabung prefix pada node `'Donat'` (`N3`) di bawah `Croissant (N2)`: counter naik `2 -> 3`.
+```text
+NULL (Root)
+├── Kopi Susu : 5 [N1]
+│   └── Croissant : 5 [N2]
+│       ├── Donat : 3 [N3]
+│       └── Americano : 1 [N4]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 1 [N7]
+    └── Teh : 1 [N8]
+```
 
-### Langkah 8 – Memasukkan `T008`: `[Kopi Susu, Croissant, Americano]`
-- Berbagi prefix penuh `N1 -> N2 -> N4`: `Kopi Susu [N1]` ($5 \rightarrow 6$), `Croissant [N2]` ($5 \rightarrow 6$), `Americano [N4]` ($1 \rightarrow 2$).
+### Step 8 (`T008`): `['Kopi Susu', 'Croissant', 'Americano']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `5 -> 6`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `5 -> 6`.
+- Gabung prefix pada node `'Americano'` (`N4`) di bawah `Croissant (N2)`: counter naik `1 -> 2`.
+```text
+NULL (Root)
+├── Kopi Susu : 6 [N1]
+│   └── Croissant : 6 [N2]
+│       ├── Donat : 3 [N3]
+│       └── Americano : 2 [N4]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 1 [N7]
+    └── Teh : 1 [N8]
+```
 
-### Langkah 9 – Memasukkan `T009`: `[Donat, Teh]`
-- Berbagi prefix penuh di cabang ke-3 (`N7 -> N8`): `Donat [N7]` ($1 \rightarrow 2$), `Teh [N8]` ($1 \rightarrow 2$).
+### Step 9 (`T009`): `['Donat', 'Teh']`
+- Gabung prefix pada node `'Donat'` (`N7`) di bawah `NULL`: counter naik `1 -> 2`.
+- Gabung prefix pada node `'Teh'` (`N8`) di bawah `Donat (N7)`: counter naik `1 -> 2`.
+```text
+NULL (Root)
+├── Kopi Susu : 6 [N1]
+│   └── Croissant : 6 [N2]
+│       ├── Donat : 3 [N3]
+│       └── Americano : 2 [N4]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 2 [N7]
+    └── Teh : 2 [N8]
+```
 
-### Langkah 10 – Memasukkan `T010`: `[Kopi Susu, Croissant, Donat, Teh]`
-- Berbagi prefix `N1 -> N2 -> N3`: `Kopi Susu [N1]` ($6 \rightarrow 7$), `Croissant [N2]` ($6 \rightarrow 7$), `Donat [N3]` ($3 \rightarrow 4$).
-- Tambahkan anak baru di bawah `Donat [N3]`: `N9 (Teh: 1)` dan sambungkan *node-link* `Teh: N8 -> N9`.
+### Step 10 (`T010`): `['Kopi Susu', 'Croissant', 'Donat', 'Teh']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `6 -> 7`.
+- Gabung prefix pada node `'Croissant'` (`N2`) di bawah `Kopi Susu (N1)`: counter naik `6 -> 7`.
+- Gabung prefix pada node `'Donat'` (`N3`) di bawah `Croissant (N2)`: counter naik `3 -> 4`.
+- Buat node baru `'Teh'` (`N9`) di bawah `Donat (N3)` dengan `counter = 1` dan hubungkan ke Header Table (`N8 -> N9`).
+```text
+NULL (Root)
+├── Kopi Susu : 7 [N1]
+│   └── Croissant : 7 [N2]
+│       ├── Donat : 4 [N3]
+│       │   └── Teh : 1 [N9]
+│       └── Americano : 2 [N4]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 2 [N7]
+    └── Teh : 2 [N8]
+```
 
-### Langkah 11 – Memasukkan `T011`: `[Kopi Susu, Americano]`
-- Berbagi `Kopi Susu [N1]` ($7 \rightarrow 8$).
-- Di bawah `N1`, baru ada anak `Croissant [N2]`, belum ada anak langsung `Americano` -> buat `N10 (Americano: 1)` di bawah `N1`, lalu sambungkan *node-link* `Americano: N4 -> N6 -> N10`.
+### Step 11 (`T011`): `['Kopi Susu', 'Americano']`
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `7 -> 8`.
+- Buat node baru `'Americano'` (`N10`) di bawah `Kopi Susu (N1)` dengan `counter = 1` dan hubungkan ke Header Table (`N4 -> N6 -> N10`).
+```text
+NULL (Root)
+├── Kopi Susu : 8 [N1]
+│   ├── Croissant : 7 [N2]
+│   │   ├── Donat : 4 [N3]
+│   │   │   └── Teh : 1 [N9]
+│   │   └── Americano : 2 [N4]
+│   └── Americano : 1 [N10]
+├── Croissant : 1 [N5]
+│   └── Americano : 1 [N6]
+└── Donat : 2 [N7]
+    └── Teh : 2 [N8]
+```
 
-### Langkah 12 – Memasukkan `T012`: `[Kopi Susu, Donat]`
-- Berbagi `Kopi Susu [N1]` ($8 \rightarrow 9$).
-- Di bawah `N1`, belum ada anak langsung `Donat` -> buat `N11 (Donat: 1)` di bawah `N1`, lalu sambungkan *node-link* `Donat: N3 -> N7 -> N11`.
-
-### Hasil Akhir FP-Tree (Setelah 12 Transaksi)
+### Step 12 (`T012`): `['Kopi Susu', 'Donat']` (Hasil Akhir FP-Tree)
+- Gabung prefix pada node `'Kopi Susu'` (`N1`) di bawah `NULL`: counter naik `8 -> 9`.
+- Buat node baru `'Donat'` (`N11`) di bawah `Kopi Susu (N1)` dengan `counter = 1` dan hubungkan ke Header Table (`N3 -> N7 -> N11`).
 ```text
 NULL (Root)
 ├── Kopi Susu : 9 [N1]
@@ -216,165 +287,151 @@ NULL (Root)
     └── Teh : 2 [N8]
 ```
 
-### Pengecekan Header Table & Rantai *Node-Link*
-| Urutan | Item | Total Frekuensi | Rantai *Node-Link* pada FP-Tree | Verifikasi Jumlah Counter |
-|:---:|---|---:|---|---|
-| 1 | **Kopi Susu** | 9 | `N1(9)` | $9 = 9$ (Cocok) |
-| 2 | **Croissant** | 8 | `N2(7) -> N5(1)` | $7 + 1 = 8$ (Cocok) |
-| 3 | **Donat** | 7 | `N3(4) -> N7(2) -> N11(1)` | $4 + 2 + 1 = 7$ (Cocok) |
-| 4 | **Americano** | 4 | `N4(2) -> N6(1) -> N10(1)` | $2 + 1 + 1 = 4$ (Cocok) |
-| 5 | **Teh** | 3 | `N8(2) -> N9(1)` | $2 + 1 = 3$ (Cocok) |
-
-Jumlah *counter* anak langsung dari `NULL`: $9\text{ (`N1`)} + 1\text{ (`N5`)} + 2\text{ (`N7`)} = \mathbf{12\text{ transaksi}}$ (seluruh transaksi terhitung lengkap).
+### Verifikasi Header Table Akhir (`results/fp_tree_structure.json`)
+| item | total_count | node_chain | Penjumlahan Counter |
+|---|---:|---|---|
+| Kopi Susu | 9 | `N1(9)` | $9 = 9$ |
+| Croissant | 8 | `N2(7) -> N5(1)` | $7 + 1 = 8$ |
+| Donat | 7 | `N3(4) -> N7(2) -> N11(1)` | $4 + 2 + 1 = 7$ |
+| Americano | 4 | `N4(2) -> N6(1) -> N10(1)` | $2 + 1 + 1 = 4$ |
+| Teh | 3 | `N8(2) -> N9(1)` | $2 + 1 = 3$ |
 
 ---
 
-## 6. Pembentukan Conditional Pattern Base (Bottom-Up)
+## 6. Pembentukan Conditional Pattern Base (`results/conditional_pattern_base.csv`)
 
-Proses *mining* dimulai dari bawah *Header Table* (item dengan frekuensi paling kecil, yaitu **Teh**, naik hingga **Kopi Susu**). Untuk setiap *suffix item*, kita ikuti rantai *node-link*, lalu catat jalur *ancestor* (*prefix path*) dari atas ke bawah menuju *node* tersebut beserta nilai *counter* pada *node suffix* tadi:
+Penelusuran dilakukan dari bawah *Header Table* ke atas (`Teh` $\rightarrow$ `Americano` $\rightarrow$ `Donat` $\rightarrow$ `Croissant` $\rightarrow$ `Kopi Susu`):
 
-1. **Suffix `Teh` (Total = 3; rantai `N8(2) -> N9(1)`)**
-   - Dari `N8 (Teh: 2)`: induknya adalah `Donat [N7] -> NULL` $\implies$ jalur **`Donat`** dengan frekuensi **`2`**.
-   - Dari `N9 (Teh: 1)`: induknya ke atas adalah `Donat [N3] <- Croissant [N2] <- Kopi Susu [N1] <- NULL` $\implies$ jalur **`Kopi Susu -> Croissant -> Donat`** dengan frekuensi **`1`**.
+1. **Suffix `Teh` (`N8(2) -> N9(1)`):**
+   - Dari `N8 (Teh: 2)` ke atas menuju `NULL`: melewati `Donat [N7]` $\implies$ `Donat` dengan `Frequency = 2`.
+   - Dari `N9 (Teh: 1)` ke atas menuju `NULL`: melewati `Kopi Susu [N1] -> Croissant [N2] -> Donat [N3]` $\implies$ `Kopi Susu -> Croissant -> Donat` dengan `Frequency = 1`.
+2. **Suffix `Americano` (`N4(2) -> N6(1) -> N10(1)`):**
+   - Dari `N4 (Americano: 2)`: `Kopi Susu -> Croissant` dengan `Frequency = 2`.
+   - Dari `N6 (Americano: 1)`: `Croissant` dengan `Frequency = 1`.
+   - Dari `N10 (Americano: 1)`: `Kopi Susu` dengan `Frequency = 1`.
+3. **Suffix `Donat` (`N3(4) -> N7(2) -> N11(1)`):**
+   - Dari `N3 (Donat: 4)`: `Kopi Susu -> Croissant` dengan `Frequency = 4`.
+   - Dari `N7 (Donat: 2)`: induk langsung `NULL` (tidak memiliki item pendahulu).
+   - Dari `N11 (Donat: 1)`: `Kopi Susu` dengan `Frequency = 1`.
+4. **Suffix `Croissant` (`N2(7) -> N5(1)`):**
+   - Dari `N2 (Croissant: 7)`: `Kopi Susu` dengan `Frequency = 7`.
+   - Dari `N5 (Croissant: 1)`: induk langsung `NULL` (tidak memiliki item pendahulu).
+5. **Suffix `Kopi Susu` (`N1(9)`):**
+   - Induk langsung `NULL` $\implies$ `(Kosong / Langsung dari NULL)` dengan `Frequency = 0`.
 
-2. **Suffix `Americano` (Total = 4; rantai `N4(2) -> N6(1) -> N10(1)`)**
-   - Dari `N4 (Americano: 2)`: jalur **`Kopi Susu -> Croissant`** dengan frekuensi **`2`**.
-   - Dari `N6 (Americano: 1)`: jalur **`Croissant`** dengan frekuensi **`1`**.
-   - Dari `N10 (Americano: 1)`: jalur **`Kopi Susu`** dengan frekuensi **`1`**.
-
-3. **Suffix `Donat` (Total = 7; rantai `N3(4) -> N7(2) -> N11(1)`)**
-   - Dari `N3 (Donat: 4)`: jalur **`Kopi Susu -> Croissant`** dengan frekuensi **`4`**.
-   - Dari `N7 (Donat: 2)`: berada langsung di bawah `NULL` (*prefix* kosong $\emptyset$, tidak menyumbang item pendahulu).
-   - Dari `N11 (Donat: 1)`: jalur **`Kopi Susu`** dengan frekuensi **`1`**.
-
-4. **Suffix `Croissant` (Total = 8; rantai `N2(7) -> N5(1)`)**
-   - Dari `N2 (Croissant: 7)`: jalur **`Kopi Susu`** dengan frekuensi **`7`**.
-   - Dari `N5 (Croissant: 1)`: berada langsung di bawah `NULL` (*prefix* kosong $\emptyset$).
-
-5. **Suffix `Kopi Susu` (Total = 9; rantai `N1(9)`)**
-   - `N1 (Kopi Susu: 9)` berada langsung di bawah `NULL` $\implies$ tidak memiliki *prefix path*.
-
-### Tabel Ringkas Conditional Pattern Base (`results/conditional_pattern_base.csv`)
-
+### Tabel Hasil (`results/conditional_pattern_base.csv`)
 | Suffix Item | Prefix Path | Frequency |
 |---|---|---:|
-| **Teh** | `Donat` | 2 |
-| **Teh** | `Kopi Susu -> Croissant -> Donat` | 1 |
-| **Americano** | `Kopi Susu -> Croissant` | 2 |
-| **Americano** | `Croissant` | 1 |
-| **Americano** | `Kopi Susu` | 1 |
-| **Donat** | `Kopi Susu -> Croissant` | 4 |
-| **Donat** | `Kopi Susu` | 1 |
-| **Croissant** | `Kopi Susu` | 7 |
-| **Kopi Susu** | `(Kosong / Langsung dari NULL)` | 0 |
+| Teh | Donat | 2 |
+| Teh | Kopi Susu -> Croissant -> Donat | 1 |
+| Americano | Kopi Susu -> Croissant | 2 |
+| Americano | Croissant | 1 |
+| Americano | Kopi Susu | 1 |
+| Donat | Kopi Susu -> Croissant | 4 |
+| Donat | Kopi Susu | 1 |
+| Croissant | Kopi Susu | 7 |
+| Kopi Susu | (Kosong / Langsung dari NULL) | 0 |
 
 ---
 
-## 7. Pembentukan Conditional FP-Tree dan Pencarian Frequent Pattern
+## 7. Pembentukan Conditional FP-Tree (`results/conditional_trees/`)
 
-Untuk setiap *Suffix Item*, kita menjumlahkan frekuensi kemunculan tiap item di dalam *Conditional Pattern Base* (CPB), menyaring item yang memiliki frekuensi $< 3$ (*Minimum Support Count*), membangun **Conditional FP-Tree**, lalu menggabungkannya dengan *suffix*:
+Untuk setiap *Suffix Item*, kita hitung frekuensi item pada *Conditional Pattern Base* (CPB), saring dengan `Minimum Support Count = 3`, lalu bangun pohon bersyaratnya sesuai file di **`results/conditional_trees/`**:
 
-### A. Suffix `Teh` (1-itemset dasar: `{Teh} : 3`)
-- **Hitung frekuensi item pada CPB `Teh`:**
-  - `Donat` $= 2 + 1 = \mathbf{3}$ (**Lolos** $\ge 3$)
-  - `Kopi Susu` $= 1$ (**Tidak Lolos** $< 3$, dieliminasi)
-  - `Croissant` $= 1$ (**Tidak Lolos** $< 3$, dieliminasi)
-- **Jalur tersaring:** `[Donat] : 2` dan `[Donat] : 1`.
-- **Conditional FP-Tree untuk `Teh`:**
+### A. Suffix `Teh` (`results/conditional_trees/conditional_tree_teh.json` / `.mmd` / `.png`)
+- **Frekuensi item di CPB:** `Donat = 2 + 1 = 3` (Lolos), `Kopi Susu = 1` (Tidak Lolos), `Croissant = 1` (Tidak Lolos).
+- **Konstruksi pohon bersyarat:** `CPB_1: ['Donat'] (weight=2)` $\rightarrow$ `CPB_2: ['Donat'] (weight=1)`.
+- **Struktur akhir Conditional FP-Tree `Teh`:**
   ```text
-  NULL -> Donat : 3
+  NULL (Root)
+  └── Donat : 3 [N1]
   ```
-- **Frequent Pattern yang dihasilkan:**
-  - `{Teh} : 3`
-  - `{Donat, Teh} : 3`
+- **Frequent Pattern yang dihasilkan:** `{Teh}: 3; {Donat, Teh}: 3`.
 
-### B. Suffix `Americano` (1-itemset dasar: `{Americano} : 4`)
-- **Hitung frekuensi item pada CPB `Americano`:**
-  - `Kopi Susu` $= 2 + 1 = \mathbf{3}$ (**Lolos** $\ge 3$)
-  - `Croissant` $= 2 + 1 = \mathbf{3}$ (**Lolos** $\ge 3$)
-- **Jalur tersaring:** `[Kopi Susu, Croissant] : 2`, `[Croissant] : 1`, dan `[Kopi Susu] : 1`.
-- **Conditional FP-Tree untuk `Americano` (Bercabang!):**
+### B. Suffix `Americano` (`results/conditional_trees/conditional_tree_americano.json` / `.mmd` / `.png`)
+- **Frekuensi item di CPB:** `Kopi Susu = 2 + 1 = 3` (Lolos), `Croissant = 2 + 1 = 3` (Lolos); item tidak lolos: `-`.
+- **Konstruksi pohon bersyarat:**
+  - `CPB_1: ['Kopi Susu', 'Croissant'] (weight=2)` $\rightarrow$ buat `N1 (Kopi Susu: 2)` dan `N2 (Croissant: 2)`.
+  - `CPB_2: ['Croissant'] (weight=1)` $\rightarrow$ buat cabang baru `N3 (Croissant: 1)` di bawah `NULL` (`node-link`: `N2 -> N3`).
+  - `CPB_3: ['Kopi Susu'] (weight=1)` $\rightarrow$ gabung pada `N1 (Kopi Susu: 2 -> 3)`.
+- **Struktur akhir Conditional FP-Tree `Americano`:**
   ```text
-  NULL
-  ├── Kopi Susu : 3
-  │   └── Croissant : 2
-  └── Croissant : 1
+  NULL (Root)
+  ├── Kopi Susu : 3 [N1]
+  │   └── Croissant : 2 [N2]
+  └── Croissant : 1 [N3]
   ```
-- **Mining rekursif pada Conditional FP-Tree `Americano`:**
-  - Untuk `Croissant` (total counter di pohon bersyarat $= 2 + 1 = 3$) $\implies$ menghasilkan **`{Croissant, Americano} : 3`**.
-    - *Cek sub-CPB untuk `{Croissant, Americano}`:* prefix di atas `Croissant : 2` adalah `Kopi Susu : 2`. Karena $2 < 3$ (**Tidak Lolos**), maka *3-itemset* `{Kopi Susu, Croissant, Americano}` **tidak frequent** (hanya muncul 2 kali pada `T002` dan `T008`). *Inilah bukti penting mengapa Conditional FP-Tree harus dibangun dan ditambang secara rekursif, bukan sekadar menggabungkan semua item yang lolos di CPB!*
-  - Untuk `Kopi Susu` (total counter $= 3$) $\implies$ menghasilkan **`{Kopi Susu, Americano} : 3`**.
-- **Frequent Pattern yang dihasilkan:**
-  - `{Americano} : 4`
-  - `{Kopi Susu, Americano} : 3`
-  - `{Croissant, Americano} : 3`
+- **Mining rekursif:**
+  - Untuk `Croissant` (`N2(2) + N3(1) = 3`) $\implies$ menghasilkan `{Croissant, Americano}: 3`. Sub-CPB di atas `Croissant [N2]` hanya `Kopi Susu: 2` ($< 3$, tidak lolos), sehingga *3-itemset* `{Kopi Susu, Croissant, Americano}` **tidak frequent**.
+  - Untuk `Kopi Susu` (`N1(3) = 3`) $\implies$ menghasilkan `{Kopi Susu, Americano}: 3`.
+- **Frequent Pattern yang dihasilkan:** `{Americano}: 4; {Kopi Susu, Americano}: 3; {Croissant, Americano}: 3`.
 
-### C. Suffix `Donat` (1-itemset dasar: `{Donat} : 7`)
-- **Hitung frekuensi item pada CPB `Donat`:**
-  - `Kopi Susu` $= 4 + 1 = \mathbf{5}$ (**Lolos** $\ge 3$)
-  - `Croissant` $= \mathbf{4}$ (**Lolos** $\ge 3$)
-- **Jalur tersaring:** `[Kopi Susu, Croissant] : 4` dan `[Kopi Susu] : 1`.
-- **Conditional FP-Tree untuk `Donat` (Jalur Tunggal):**
+### C. Suffix `Donat` (`results/conditional_trees/conditional_tree_donat.json` / `.mmd` / `.png`)
+- **Frekuensi item di CPB:** `Kopi Susu = 4 + 1 = 5` (Lolos), `Croissant = 4` (Lolos); item tidak lolos: `-`.
+- **Konstruksi pohon bersyarat:** `CPB_1: ['Kopi Susu', 'Croissant'] (weight=4)` $\rightarrow$ `CPB_2: ['Kopi Susu'] (weight=1)`.
+- **Struktur akhir Conditional FP-Tree `Donat`:**
   ```text
-  NULL -> Kopi Susu : 5 -> Croissant : 4
+  NULL (Root)
+  └── Kopi Susu : 5 [N1]
+      └── Croissant : 4 [N2]
   ```
-- **Mining pada Conditional FP-Tree `Donat`:**
-  - Kombinasi `Croissant` dengan `Donat` $\implies$ **`{Croissant, Donat} : 4`**.
-  - Kombinasi `Kopi Susu` + `Croissant` dengan `Donat` (frekuensi minimum sepanjang jalur $= \min(5, 4) = 4$) $\implies$ **`{Kopi Susu, Croissant, Donat} : 4`**.
-  - Kombinasi `Kopi Susu` dengan `Donat` $\implies$ **`{Kopi Susu, Donat} : 5`**.
-- **Frequent Pattern yang dihasilkan:**
-  - `{Donat} : 7`
-  - `{Kopi Susu, Donat} : 5`
-  - `{Croissant, Donat} : 4`
-  - `{Kopi Susu, Croissant, Donat} : 4`
+- **Frequent Pattern yang dihasilkan:** `{Donat}: 7; {Kopi Susu, Donat}: 5; {Croissant, Donat}: 4; {Kopi Susu, Croissant, Donat}: 4`.
 
-### D. Suffix `Croissant` (1-itemset dasar: `{Croissant} : 8`)
-- **Hitung frekuensi item pada CPB `Croissant`:**
-  - `Kopi Susu` $= \mathbf{7}$ (**Lolos** $\ge 3$)
-- **Conditional FP-Tree untuk `Croissant`:**
+### D. Suffix `Croissant` (`results/conditional_trees/conditional_tree_croissant.json` / `.mmd` / `.png`)
+- **Frekuensi item di CPB:** `Kopi Susu = 7` (Lolos); item tidak lolos: `-`.
+- **Struktur akhir Conditional FP-Tree `Croissant`:**
   ```text
-  NULL -> Kopi Susu : 7
+  NULL (Root)
+  └── Kopi Susu : 7 [N1]
   ```
-- **Frequent Pattern yang dihasilkan:**
-  - `{Croissant} : 8`
-  - `{Kopi Susu, Croissant} : 7`
+- **Frequent Pattern yang dihasilkan:** `{Croissant}: 8; {Kopi Susu, Croissant}: 7`.
 
-### E. Suffix `Kopi Susu` (1-itemset dasar: `{Kopi Susu} : 9`)
-- Tidak memiliki *prefix path* (Conditional FP-Tree kosong).
-- **Frequent Pattern yang dihasilkan:**
-  - `{Kopi Susu} : 9`
+### E. Suffix `Kopi Susu` (`results/conditional_trees/conditional_tree_kopi_susu.json` / `.mmd`)
+- Tidak memiliki *prefix path* (`NULL (Root)` kosong).
+- **Frequent Pattern yang dihasilkan:** `{Kopi Susu}: 9`.
+
+### Tabel Rekapitulasi (`results/conditional_trees/conditional_fp_trees_summary.csv`)
+| Suffix_Item | Frekuensi_Suffix | Frekuensi_Item_CPB | Item_Lolos_MinSupport | Item_Tidak_Lolos | Frequent_Pattern_Dihasilkan |
+|---|---:|---|---|---|---|
+| Teh | 3 | Donat: 3, Kopi Susu: 1, Croissant: 1 | Donat: 3 | Kopi Susu: 1, Croissant: 1 | {Teh}: 3; {Donat, Teh}: 3 |
+| Americano | 4 | Kopi Susu: 3, Croissant: 3 | Kopi Susu: 3, Croissant: 3 | - | {Americano}: 4; {Kopi Susu, Americano}: 3; {Croissant, Americano}: 3 |
+| Donat | 7 | Kopi Susu: 5, Croissant: 4 | Kopi Susu: 5, Croissant: 4 | - | {Donat}: 7; {Kopi Susu, Donat}: 5; {Croissant, Donat}: 4; {Kopi Susu, Croissant, Donat}: 4 |
+| Croissant | 8 | Kopi Susu: 7 | Kopi Susu: 7 | - | {Croissant}: 8; {Kopi Susu, Croissant}: 7 |
+| Kopi Susu | 9 | - | - (Pohon Bersyarat Kosong) | - | {Kopi Susu}: 9 |
 
 ---
 
-## 8. Daftar Lengkap Frequent Itemset (Total: 12 Frequent Itemset)
+## 8. Daftar Lengkap Frequent Itemset (`results/frequent_itemsets.csv`)
 
-| Kategori | Frequent Itemset | Frequency ($\text{Count}$) | Pecahan Support | Support |
-|:---:|---|---:|:---:|---:|
-| **1-itemset** | `Kopi Susu` | 9 | $9/12$ | `0.7500` (75,00%) |
-| **1-itemset** | `Croissant` | 8 | $8/12$ | `0.6667` (66,67%) |
-| **1-itemset** | `Donat` | 7 | $7/12$ | `0.5833` (58,33%) |
-| **1-itemset** | `Americano` | 4 | $4/12$ | `0.3333` (33,33%) |
-| **1-itemset** | `Teh` | 3 | $3/12$ | `0.2500` (25,00%) |
-| **2-itemset** | `Kopi Susu, Croissant` | 7 | $7/12$ | `0.5833` (58,33%) |
-| **2-itemset** | `Kopi Susu, Donat` | 5 | $5/12$ | `0.4167` (41,67%) |
-| **2-itemset** | `Croissant, Donat` | 4 | $4/12$ | `0.3333` (33,33%) |
-| **2-itemset** | `Kopi Susu, Americano` | 3 | $3/12$ | `0.2500` (25,00%) |
-| **2-itemset** | `Croissant, Americano` | 3 | $3/12$ | `0.2500` (25,00%) |
-| **2-itemset** | `Donat, Teh` | 3 | $3/12$ | `0.2500` (25,00%) |
-| **3-itemset** | `Kopi Susu, Croissant, Donat` | 4 | $4/12$ | `0.3333` (33,33%) |
+Seluruh **12 Frequent Itemset** hasil penggabungan tahap di atas sama persis dengan **`results/frequent_itemsets.csv`**:
+
+| Frequent Itemset | Frequency | Support | Kategori |
+|---|---:|---:|---|
+| Kopi Susu | 9 | 0.75 | 1-itemset |
+| Croissant | 8 | 0.6667 | 1-itemset |
+| Donat | 7 | 0.5833 | 1-itemset |
+| Americano | 4 | 0.3333 | 1-itemset |
+| Teh | 3 | 0.25 | 1-itemset |
+| Kopi Susu, Croissant | 7 | 0.5833 | 2-itemset |
+| Kopi Susu, Donat | 5 | 0.4167 | 2-itemset |
+| Croissant, Donat | 4 | 0.3333 | 2-itemset |
+| Kopi Susu, Americano | 3 | 0.25 | 2-itemset |
+| Croissant, Americano | 3 | 0.25 | 2-itemset |
+| Donat, Teh | 3 | 0.25 | 2-itemset |
+| Kopi Susu, Croissant, Donat | 4 | 0.3333 | 3-itemset |
 
 ---
 
-## 9. Perhitungan Manual Association Rules
+## 9. Rumus Pembentukan Association Rules
 
-Dari setiap *frequent itemset* yang memiliki minimal 2 item ($k \ge 2$), dibentuk aturan asosiasi $A \rightarrow B$ ($A \cap B = \emptyset$, $A, B \neq \emptyset$):
-- Dari **6 buah 2-itemset**, masing-masing menghasilkan $2^2 - 2 = 2$ aturan $\implies 6 \times 2 = 12$ aturan.
-- Dari **1 buah 3-itemset** (`{Kopi Susu, Croissant, Donat}`), dihasilkan $2^3 - 2 = 6$ aturan.
-- **Total kandidat Association Rules:** $12 + 6 = \mathbf{18\text{ aturan}}$.
+Dari setiap *Frequent Itemset* berukuran $k \ge 2$, dibentuk aturan $A \rightarrow B$:
+- 6 buah `2-itemset` $\times 2$ arah $= 12$ aturan.
+- 1 buah `3-itemset` (`Kopi Susu, Croissant, Donat`) $\times (2^3 - 2) = 6$ aturan.
+- **Total = 18 kandidat Association Rules.**
 
-Rumus evaluasi aturan $A \rightarrow B$:
+Rumus metrik evaluasi:
 
-$$\text{Support}(A \rightarrow B) = \frac{\text{Count}(A \cup B)}{N}$$
+$$\text{Support}(A \rightarrow B) = \frac{\text{Count}(A \cup B)}{12}$$
 
 $$\text{Confidence}(A \rightarrow B) = \frac{\text{Support}(A \cup B)}{\text{Support}(A)} = \frac{\text{Count}(A \cup B)}{\text{Count}(A)}$$
 
@@ -382,77 +439,56 @@ $$\text{Lift}(A \rightarrow B) = \frac{\text{Confidence}(A \rightarrow B)}{\text
 
 ---
 
-## 10. Bedah Hitung Manual Mendalam: Support, Confidence, dan Lift
+## 10. Perhitungan Manual Mendalam: Support, Confidence, dan Lift (`results/association_rules.csv`)
 
-### Contoh 1 (Aturan Asosiasi Positif dari 3-Itemset): $\{\text{Croissant}, \text{Donat}\} \rightarrow \{\text{Kopi Susu}\}$
+### Contoh Hitung Manual 1 (Aturan 3-Itemset Positif): `Croissant, Donat -> Kopi Susu`
+- $\text{Count}(\{\text{Croissant, Donat, Kopi Susu}\}) = 4$ (`T001, T003, T007, T010`)
+- $\text{Count}(\{\text{Croissant, Donat}\}) = 4$ (`T001, T003, T007, T010`)
+- $\text{Count}(\{\text{Kopi Susu}\}) = 9 \implies \text{Support}(\text{Kopi Susu}) = \dfrac{9}{12} = 0.75$
 
-Aturan ini berasal dari *3-itemset* `{Kopi Susu, Croissant, Donat}` yang muncul pada **4 transaksi** (`T001, T003, T007, T010`):
-- **Data frekuensi dari tabel Frequent Itemset:**
-  - Total transaksi ($N$) $= 12$
-  - $\text{Count}(\{\text{Croissant}, \text{Donat}, \text{Kopi Susu}\}) = 4$
-  - $\text{Count}(\{\text{Croissant}, \text{Donat}\}) = 4$ (muncul pada `T001, T003, T007, T010`)
-  - $\text{Count}(\{\text{Kopi Susu}\}) = 9 \implies \text{Support}(\{\text{Kopi Susu}\}) = \dfrac{9}{12} = 0{,}7500$
-
-1. **Menghitung Support:**
-   $$\text{Support}(\{\text{Croissant}, \text{Donat}\} \rightarrow \{\text{Kopi Susu}\}) = \frac{4}{12} = \frac{1}{3} \approx \mathbf{0{,}3333} \;(33{,}33\%)$$
-
-2. **Menghitung Confidence:**
-   $$\text{Confidence}(\{\text{Croissant}, \text{Donat}\} \rightarrow \{\text{Kopi Susu}\}) = \frac{4/12}{4/12} = \frac{4}{4} = \mathbf{1{,}0000} \;(100{,}00\%)$$
-   Karena $100{,}00\% \ge 60\%$ (*Minimum Confidence*), aturan ini **LOLOS**. Artinya, pada dataset ini, **100% pelanggan yang membeli Croissant dan Donat sekaligus pasti membeli Kopi Susu**.
-
-3. **Menghitung Lift:**
-   $$\text{Lift}(\{\text{Croissant}, \text{Donat}\} \rightarrow \{\text{Kopi Susu}\}) = \frac{1{,}0000}{9/12} = \frac{1}{0{,}75} = \frac{4}{3} \approx \mathbf{1{,}3333}$$
-   Karena $\text{Lift} = 1{,}3333 > 1$, terdapat **Asosiasi Positif**: pembelian paket `Croissant + Donat` meningkatkan peluang pelanggan membeli `Kopi Susu` sebesar **1,33 kali lipat** dibandingkan peluang dasar pembelian `Kopi Susu` secara umum.
+1. **Support:** $\dfrac{4}{12} = \dfrac{1}{3} \approx \mathbf{0.3333}$
+2. **Confidence:** $\dfrac{4/12}{4/12} = \dfrac{4}{4} = \mathbf{1.0}$ ($100\% \ge 60\% \implies \text{Status: }\mathbf{Lolos}$)
+3. **Lift:** $\dfrac{1.0}{9/12} = \dfrac{1.0}{0.75} = \dfrac{4}{3} \approx \mathbf{1.3333}$ (`Asosiasi Positif (Lift > 1)`)
 
 ---
 
-### Contoh 2 (Aturan dengan Nilai Lift Tertinggi): $\{\text{Teh}\} \rightarrow \{\text{Donat}\}$
+### Contoh Hitung Manual 2 (Nilai Lift Tertinggi): `Teh -> Donat`
+- $\text{Count}(\{\text{Teh, Donat}\}) = 3$ (`T006, T009, T010`), $\text{Count}(\{\text{Teh}\}) = 3$, $\text{Count}(\{\text{Donat}\}) = 7$
 
-- $\text{Count}(\{\text{Teh}, \text{Donat}\}) = 3$ (`T006, T009, T010`)
-- $\text{Count}(\{\text{Teh}\}) = 3 \implies \text{Support}(\{\text{Teh}\}) = \dfrac{3}{12} = 0{,}2500$
-- $\text{Count}(\{\text{Donat}\}) = 7 \implies \text{Support}(\{\text{Donat}\}) = \dfrac{7}{12} \approx 0{,}5833$
-
-1. **Support:** $\dfrac{3}{12} = \mathbf{0{,}2500}\;(25{,}00\%)$
-2. **Confidence:** $\dfrac{3/12}{3/12} = \dfrac{3}{3} = \mathbf{1{,}0000}\;(100{,}00\%) \ge 60\%$ (**LOLOS**)
-3. **Lift:** $\dfrac{1{,}0000}{7/12} = \dfrac{12}{7} \approx \mathbf{1{,}7143} > 1$ (**Asosiasi Positif Sangat Kuat**)
+1. **Support:** $\dfrac{3}{12} = \mathbf{0.25}$
+2. **Confidence:** $\dfrac{3}{3} = \mathbf{1.0}$ ($100\% \ge 60\% \implies \text{Status: }\mathbf{Lolos}$)
+3. **Lift:** $\dfrac{1.0}{7/12} = \dfrac{12}{7} \approx \mathbf{1.7143}$ (`Asosiasi Positif (Lift > 1)`)
 
 ---
 
-### Contoh 3 (Bukti Penting Mengapa Confidence Tinggi Wajib Diuji dengan Lift): $\{\text{Donat}\} \rightarrow \{\text{Kopi Susu}\}$
+### Contoh Hitung Manual 3 (Kontras Confidence Tinggi tetapi Lift < 1): `Donat -> Kopi Susu`
+- $\text{Count}(\{\text{Donat, Kopi Susu}\}) = 5$ (`T001, T003, T007, T010, T012`), $\text{Count}(\{\text{Donat}\}) = 7$, $\text{Count}(\{\text{Kopi Susu}\}) = 9$
 
-- $\text{Count}(\{\text{Donat}, \text{Kopi Susu}\}) = 5$ (`T001, T003, T007, T010, T012`)
-- $\text{Count}(\{\text{Donat}\}) = 7 \implies \text{Support}(\{\text{Donat}\}) = \dfrac{7}{12}$
-- $\text{Count}(\{\text{Kopi Susu}\}) = 9 \implies \text{Support}(\{\text{Kopi Susu}\}) = \dfrac{9}{12} = 0{,}7500$
-
-1. **Support:** $\dfrac{5}{12} \approx \mathbf{0{,}4167}\;(41{,}67\%)$
-2. **Confidence:** $\dfrac{5/12}{7/12} = \dfrac{5}{7} \approx \mathbf{0{,}7143}\;(71{,}43\%) \ge 60\%$ (**LOLOS Minimum Confidence!**)
-3. **Lift:**
-   $$\text{Lift}(\{\text{Donat}\} \rightarrow \{\text{Kopi Susu}\}) = \frac{5/7}{9/12} = \frac{5}{7} \times \frac{4}{3} = \frac{20}{21} \approx \mathbf{0{,}9524} < 1$$
-   **Interpretasi Kritis:** Meskipun *Confidence*-nya tinggi ($71{,}43\%$), nilai $\text{Lift} = 0{,}9524 < 1$ menunjukkan **Asosiasi Negatif**! Mengapa? Karena secara umum `Kopi Susu` memang sudah sangat populer dan dibeli pada $75{,}00\%$ transaksi ($9/12$). Ketika pelanggan membeli `Donat`, peluang mereka membeli `Kopi Susu` justru turun sedikit menjadi $71{,}43\%$ (sebab sebagian pembeli `Donat`, seperti pada `T006` dan `T009`, memilih meminum `Teh`). Contoh ini membuktikan bahwa **mengandalkan Confidence saja tanpa Lift dapat menyesatkan keputusan bisnis**.
+1. **Support:** $\dfrac{5}{12} \approx \mathbf{0.4167}$
+2. **Confidence:** $\dfrac{5}{7} \approx \mathbf{0.7143}$ ($71{,}43\% \ge 60\% \implies \text{Status: }\mathbf{Lolos}$)
+3. **Lift:** $\dfrac{5/7}{9/12} = \dfrac{5}{7} \times \dfrac{4}{3} = \dfrac{20}{21} \approx \mathbf{0.9524}$ (`Asosiasi Negatif (Lift < 1)`)
 
 ---
 
-### Tabel Perhitungan Manual Lengkap Seluruh 18 Kandidat Association Rules
+### Tabel Hasil Lengkap 18 Aturan (Sesuai 100% dengan `results/association_rules.csv`)
 
-| No | Antecedent ($A$) | Consequent ($B$) | Support $\frac{c(A\cup B)}{12}$ | Confidence $\frac{c(A\cup B)}{c(A)}$ | Lift $\frac{\text{Conf}}{\text{Sup}(B)}$ | Status ($\ge 0{,}60$) | Interpretasi Lift |
-|:---:|---|---|:---:|:---:|:---:|:---:|---|
-| 1 | `Teh` | `Donat` | $3/12 = \mathbf{0.2500}$ | $3/3 = \mathbf{1.0000}$ | $\frac{1}{7/12} = \mathbf{1.7143}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 2 | `Croissant, Donat` | `Kopi Susu` | $4/12 = \mathbf{0.3333}$ | $4/4 = \mathbf{1.0000}$ | $\frac{1}{9/12} = \mathbf{1.3333}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 3 | `Kopi Susu, Donat` | `Croissant` | $4/12 = \mathbf{0.3333}$ | $4/5 = \mathbf{0.8000}$ | $\frac{4/5}{8/12} = \mathbf{1.2000}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 4 | `Croissant` | `Kopi Susu` | $7/12 = \mathbf{0.5833}$ | $7/8 = \mathbf{0.8750}$ | $\frac{7/8}{9/12} = \mathbf{1.1667}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 5 | `Kopi Susu` | `Croissant` | $7/12 = \mathbf{0.5833}$ | $7/9 = \mathbf{0.7778}$ | $\frac{7/9}{8/12} = \mathbf{1.1667}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 6 | `Americano` | `Croissant` | $3/12 = \mathbf{0.2500}$ | $3/4 = \mathbf{0.7500}$ | $\frac{3/4}{8/12} = \mathbf{1.1250}$ | **Lolos** | Asosiasi Positif ($\text{Lift} > 1$) |
-| 7 | `Americano` | `Kopi Susu` | $3/12 = \mathbf{0.2500}$ | $3/4 = \mathbf{0.7500}$ | $\frac{3/4}{9/12} = \mathbf{1.0000}$ | **Lolos** | Tidak Ada Asosiasi Khusus ($\text{Lift} = 1$) |
-| 8 | `Donat` | `Kopi Susu` | $5/12 = \mathbf{0.4167}$ | $5/7 = \mathbf{0.7143}$ | $\frac{5/7}{9/12} = \mathbf{0.9524}$ | **Lolos** | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 9 | `Donat` | `Croissant` | $4/12 = \mathbf{0.3333}$ | $4/7 = \mathbf{0.5714}$ | $\frac{4/7}{8/12} = \mathbf{0.8571}$ | Tidak Lolos | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 10 | `Donat` | `Kopi Susu, Croissant` | $4/12 = \mathbf{0.3333}$ | $4/7 = \mathbf{0.5714}$ | $\frac{4/7}{7/12} = \mathbf{0.9796}$ | Tidak Lolos | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 11 | `Kopi Susu, Croissant` | `Donat` | $4/12 = \mathbf{0.3333}$ | $4/7 = \mathbf{0.5714}$ | $\frac{4/7}{7/12} = \mathbf{0.9796}$ | Tidak Lolos | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 12 | `Kopi Susu` | `Donat` | $5/12 = \mathbf{0.4167}$ | $5/9 = \mathbf{0.5556}$ | $\frac{5/9}{7/12} = \mathbf{0.9524}$ | Tidak Lolos | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 13 | `Croissant` | `Donat` | $4/12 = \mathbf{0.3333}$ | $4/8 = \mathbf{0.5000}$ | $\frac{1/2}{7/12} = \mathbf{0.8571}$ | Tidak Lolos | Asosiasi Negatif ($\text{Lift} < 1$) |
-| 14 | `Croissant` | `Kopi Susu, Donat` | $4/12 = \mathbf{0.3333}$ | $4/8 = \mathbf{0.5000}$ | $\frac{1/2}{5/12} = \mathbf{1.2000}$ | Tidak Lolos | Asosiasi Positif ($\text{Lift} > 1$) |
-| 15 | `Kopi Susu` | `Croissant, Donat` | $4/12 = \mathbf{0.3333}$ | $4/9 = \mathbf{0.4444}$ | $\frac{4/9}{4/12} = \mathbf{1.3333}$ | Tidak Lolos | Asosiasi Positif ($\text{Lift} > 1$) |
-| 16 | `Donat` | `Teh` | $3/12 = \mathbf{0.2500}$ | $3/7 = \mathbf{0.4286}$ | $\frac{3/7}{3/12} = \mathbf{1.7143}$ | Tidak Lolos | Asosiasi Positif ($\text{Lift} > 1$) |
-| 17 | `Croissant` | `Americano` | $3/12 = \mathbf{0.2500}$ | $3/8 = \mathbf{0.3750}$ | $\frac{3/8}{4/12} = \mathbf{1.1250}$ | Tidak Lolos | Asosiasi Positif ($\text{Lift} > 1$) |
-| 18 | `Kopi Susu` | `Americano` | $3/12 = \mathbf{0.2500}$ | $3/9 = \mathbf{0.3333}$ | $\frac{1/3}{4/12} = \mathbf{1.0000}$ | Tidak Lolos | Tidak Ada Asosiasi Khusus ($\text{Lift} = 1$) |
-
-Seluruh nilai di atas sama persis hingga 4 angka desimal dengan `results/association_rules.csv` dan hasil `mlxtend.frequent_patterns.association_rules`.
+| Antecedent | Consequent | Pecahan Manual ($\text{Sup}$, $\text{Conf}$, $\text{Lift}$) | Support | Confidence | Lift | Status | Interpretasi_Lift |
+|---|---|:---:|---:|---:|---:|---|---|
+| Teh | Donat | $3/12,\; 3/3,\; 12/7$ | 0.25 | 1.0 | 1.7143 | Lolos | Asosiasi Positif (Lift > 1) |
+| Croissant, Donat | Kopi Susu | $4/12,\; 4/4,\; 4/3$ | 0.3333 | 1.0 | 1.3333 | Lolos | Asosiasi Positif (Lift > 1) |
+| Kopi Susu, Donat | Croissant | $4/12,\; 4/5,\; 6/5$ | 0.3333 | 0.8 | 1.2 | Lolos | Asosiasi Positif (Lift > 1) |
+| Croissant | Kopi Susu | $7/12,\; 7/8,\; 7/6$ | 0.5833 | 0.875 | 1.1667 | Lolos | Asosiasi Positif (Lift > 1) |
+| Kopi Susu | Croissant | $7/12,\; 7/9,\; 7/6$ | 0.5833 | 0.7778 | 1.1667 | Lolos | Asosiasi Positif (Lift > 1) |
+| Americano | Croissant | $3/12,\; 3/4,\; 9/8$ | 0.25 | 0.75 | 1.125 | Lolos | Asosiasi Positif (Lift > 1) |
+| Americano | Kopi Susu | $3/12,\; 3/4,\; 1/1$ | 0.25 | 0.75 | 1.0 | Lolos | Tidak Terdapat Asosiasi Khusus (Lift = 1) |
+| Donat | Kopi Susu | $5/12,\; 5/7,\; 20/21$ | 0.4167 | 0.7143 | 0.9524 | Lolos | Asosiasi Negatif (Lift < 1) |
+| Donat | Croissant | $4/12,\; 4/7,\; 6/7$ | 0.3333 | 0.5714 | 0.8571 | Tidak Lolos | Asosiasi Negatif (Lift < 1) |
+| Donat | Kopi Susu, Croissant | $4/12,\; 4/7,\; 48/49$ | 0.3333 | 0.5714 | 0.9796 | Tidak Lolos | Asosiasi Negatif (Lift < 1) |
+| Kopi Susu, Croissant | Donat | $4/12,\; 4/7,\; 48/49$ | 0.3333 | 0.5714 | 0.9796 | Tidak Lolos | Asosiasi Negatif (Lift < 1) |
+| Kopi Susu | Donat | $5/12,\; 5/9,\; 20/21$ | 0.4167 | 0.5556 | 0.9524 | Tidak Lolos | Asosiasi Negatif (Lift < 1) |
+| Croissant | Donat | $4/12,\; 4/8,\; 6/7$ | 0.3333 | 0.5 | 0.8571 | Tidak Lolos | Asosiasi Negatif (Lift < 1) |
+| Croissant | Kopi Susu, Donat | $4/12,\; 4/8,\; 6/5$ | 0.3333 | 0.5 | 1.2 | Tidak Lolos | Asosiasi Positif (Lift > 1) |
+| Kopi Susu | Croissant, Donat | $4/12,\; 4/9,\; 4/3$ | 0.3333 | 0.4444 | 1.3333 | Tidak Lolos | Asosiasi Positif (Lift > 1) |
+| Donat | Teh | $3/12,\; 3/7,\; 12/7$ | 0.25 | 0.4286 | 1.7143 | Tidak Lolos | Asosiasi Positif (Lift > 1) |
+| Croissant | Americano | $3/12,\; 3/8,\; 9/8$ | 0.25 | 0.375 | 1.125 | Tidak Lolos | Asosiasi Positif (Lift > 1) |
+| Kopi Susu | Americano | $3/12,\; 3/9,\; 1/1$ | 0.25 | 0.3333 | 1.0 | Tidak Lolos | Tidak Terdapat Asosiasi Khusus (Lift = 1) |
